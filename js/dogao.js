@@ -1,5 +1,5 @@
 // O dogao em camadas: pao no papel, salsicha, pure, molhos, milho e batata palha. Quatro jeitos de pedir, do simples ao prensado.
-import * as THREE from 'three'; import { Massa } from './comida.js';
+import * as THREE from 'three'; import { Massa } from './comida.js'; import { mordivel } from './porcoes.js';
 export const DOGS = [
   { id: 'dogs', n: 'Dogão simples', p: 10, t: 'pão, salsicha e os molhos', um: 'um simples', cam: ['pao', 'salsicha', 'molho'] },
   { id: 'dogao', n: 'Dogão completo', p: 15, t: 'milho, ervilha, vinagrete e batata palha', um: 'um completo', cam: ['pao', 'salsicha', 'molho', 'milho', 'palha'] },
@@ -25,7 +25,8 @@ const F = {
 };
 const MT = { pao: () => mat('p', { roughness: .82, side: THREE.DoubleSide }), prensa: () => mat('p'), salsicha: () => mat('s', { roughness: .36 }), molho: () => mat('m', { roughness: .22 }), pure: () => mat('u', { roughness: .6 }), milho: () => mat('i', { roughness: .45 }), palha: () => mat('a', { roughness: .7 }) }, ALTO = { molho: .0372, milho: .0375, palha: .041 };
 export const camadaDog = (c, pure) => { const y = pure && ALTO[c]; const o = new THREE.Mesh(geo(c + (y ? 'P' : ''), () => F[c](y || undefined)), MT[c]()); o.name = c; return o; };
+const FIMZ = new THREE.Vector3(0, 0, 1), IGUAL = (x, y, z, c) => c, dc = new THREE.Color(), DENTRO = { pao: (x, y, z) => dc.set('#f1dcae').multiplyScalar(.9 + .12 * Math.sin(x * 40 + y * 57)), salsicha: () => dc.set('#d98a68'), prensa: (x, y) => (Math.abs(y / 90) < .006 ? dc.set(Math.sin(x * 9) > 0 ? '#b1402a' : '#ecd58e') : dc.set('#f1dcae')) };
 // so = lista de camadas ja postas (a Dona Zefa vai mostrando as outras)
 export function dogao(id, so) {
-  const g = new THREE.Group(), L = new THREE.Group(), D = DOGS.find((d) => d.id === id) || DOGS[1]; g.add(L); for (const c of D.cam) { const o = camadaDog(c, D.id === 'dogp'); if (c === 'molho' && so) o.geometry = o.geometry.clone(); o.visible = !so || so.includes(c); L.add(o); } g.L = L; g.tipo = D.id; g.raio = .03; g.nivel = (v) => { const k = .3 + .7 * v; L.scale.z = k; L.position.z = -(1 - k) * .072; }; return g;
+  const g = new THREE.Group(), L = new THREE.Group(), D = DOGS.find((d) => d.id === id) || DOGS[1]; g.add(L); for (const c of D.cam) { const o = camadaDog(c, D.id === 'dogp'); if (c === 'molho' && so) o.geometry = o.geometry.clone(); o.visible = !so || so.includes(c); L.add(o); } g.L = L; g.tipo = D.id; g.raio = .03; g.boca = new THREE.Vector3(0, .012, .076); g.nivel = (v) => { v = Math.max(0, Math.min(1, v)); L.visible = v > .004; for (const o of L.children) { if (!o.morde) { if (v > .99) continue; mordivel(o, FIMZ, DENTRO[o.name] || IGUAL, { min: .24, dente: .006, larg: .022, de: -.078, ate: .078 }); } o.morde(v); } g.boca.z = -.078 + .156 * (.24 + .76 * v) - .002; }; return g;
 }
