@@ -111,11 +111,15 @@ function poe(k, d) {
 }
 // plano b: imagem comum no mesmo objeto de textura
 function comum({ t, blob, vira, fim }) { const u = URL.createObjectURL(blob), m = new Image(); m.onload = () => { URL.revokeObjectURL(u); t.isCompressedTexture = false; t.format = THREE.RGBAFormat; t.mipmaps = []; t.flipY = !!vira; t.generateMipmaps = t.minFilter !== THREE.LinearFilter; t.image = m; t.pronta = true; t.needsUpdate = true; fim?.(t); }; m.onerror = () => fim?.(t); m.src = u; }
+// a aspereza dos personagens vem toda num arquivo so
+let pac = null; const NOP = /^assets\/av\/(.+_r)\.webp$/, pacote = (k) => (pac ||= fetch('assets/av/aspereza.json').then((r) => { if (!r.ok) throw 0; return r.json(); }).catch((e) => { pac = null; throw e; })).then((P) => { if (!P[k]) throw 0; return new Blob([Uint8Array.from(atob(P[k]), (c) => c.charCodeAt(0))], { type: 'image/webp' }); });
+const baixa = (end) => { const m = NOP.exec(end); return m ? pacote(m[1]) : fetch(end).then((r) => { if (!r.ok) throw 0; return r.blob(); }); };
 // tipo: c cor, n relevo, r aspereza. pri menor = primeiro. mips false = mapa de luz
 export function tex(end, { srgb = false, repeat = true, flipY = false, aniso = 8, fim, pri = 5, mips = true } = {}) {
   const tipo = /_n\.webp$/.test(end) ? 'n' : /_r\.webp$/.test(end) ? 'r' : 'c', simples = !modo || (modo === 1 && !mips && !COMPRIME_LUZ); let t;
-  if (simples) { t = TL.load(end, (x) => { t.pronta = true; memoria.mb += x.image.width * x.image.height * 4 * (mips ? 1.33 : 1) / 1048576; fim?.(t); }, undefined, () => fim?.(t)); t.flipY = flipY; }
-  else { t = modo === 1 ? new THREE.CompressedTexture([], 4, 4, FMT[tipo]) : new THREE.Texture(); t.flipY = false; if (modo === 2) t.generateMipmaps = mips; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; const k = { id: ++seq, t, tipo, vira: flipY, mips, fim, pri }; fetch(end).then((r) => { if (!r.ok) throw 0; return r.blob(); }).then((b) => { k.blob = b; if (!obra.length) return comum(k); fila.push(k); anda(); }).catch(() => fim?.(t)); }
+  if (simples && NOP.test(end)) { t = new THREE.Texture(); baixa(end).then((blob) => comum({ t, blob, vira: flipY, fim })).catch(() => fim?.(t)); }
+  else if (simples) { t = TL.load(end, (x) => { t.pronta = true; memoria.mb += x.image.width * x.image.height * 4 * (mips ? 1.33 : 1) / 1048576; fim?.(t); }, undefined, () => fim?.(t)); t.flipY = flipY; }
+  else { t = modo === 1 ? new THREE.CompressedTexture([], 4, 4, FMT[tipo]) : new THREE.Texture(); t.flipY = false; if (modo === 2) t.generateMipmaps = mips; t.minFilter = THREE.LinearMipmapLinearFilter; t.magFilter = THREE.LinearFilter; const k = { id: ++seq, t, tipo, vira: flipY, mips, fim, pri }; baixa(end).then((b) => { k.blob = b; if (!obra.length) return comum(k); fila.push(k); anda(); }).catch(() => fim?.(t)); }
   if (srgb) t.colorSpace = THREE.SRGBColorSpace; if (!mips) { t.generateMipmaps = false; t.minFilter = THREE.LinearFilter; }
   if (repeat) t.wrapS = t.wrapT = THREE.RepeatWrapping; t.anisotropy = aniso; return t;
 }

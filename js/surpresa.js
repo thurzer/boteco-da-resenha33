@@ -3,7 +3,7 @@
 import * as THREE from 'three'; import { h, $, aviso, bt, fecha, grito, op } from './ui.js'; import { Pessoa } from './pessoas.js'; import { golsDe } from './bar.js'; import { monta } from './visual.js';
 const esc = (a) => a[(Math.random() * a.length) | 0], lim = (x, a, b) => Math.max(a, Math.min(b, x)), sorte = (s) => () => { s = (s * 16807 + 7) % 2147483647; return s / 2147483647; };
 export const EV = { luz: { n: 'Acabou a luz', d: 'alguém tem que achar o disjuntor', t: 90 }, fisc: { n: 'Fiscalização', d: 'arrumar o bar antes da multa', t: 80 }, jogo: { n: 'Clássico na TV', d: 'bolão valendo ficha', t: 104 }, niver: { n: 'Aniversário', d: 'bolo, palmas e vela', t: 75 } };
-const CX = [-11.985, 1.58, 1.06], BOLO = [.1, 2.3], LUGAR = [[-3, 3.4], [1.5, 3.2], [-7.4, 3.4], [3.3, 1.4], [-10.4, 2.9], [-2.4, -2.6], [.2, -3], [-9.8, .4], [6, 2.6], [8.9, -1.6], [-5.2, 3.6]];
+const CX = [-11.985, 1.58, 1.06], BOLO = [.1, 2.3], LUGAR = [[-3, 3.4], [1.5, 3.2], [-7.4, 3.4], [3.6, 2.2], [-10.4, 2.9], [-4.5, -2.3], [-.1, -2.9], [-9.6, 1.35], [8.9, 2.1], [9.2, 4.6], [-5.2, 3.6]];
 const COISA = [['Poça no chão', 'Passar o pano', 'escorrega'], ['Saco de lixo', 'Levar o lixo', 'plastico'], ['Barata', 'Espantar a barata', 'chute'], ['Engradado no caminho', 'Tirar o engradado', 'madeira'], ['Vidro quebrado', 'Varrer o vidro', 'vidro']], LUZ = ['Ih, acabou a luz!', 'Quem não pagou a conta?', 'Cuidado com o meu copo!', 'Cadê o disjuntor?', 'Ninguém se mexe!'];
 export class Surpresa {
   constructor(G) {
@@ -38,7 +38,7 @@ export class Surpresa {
   chave(i) { this.feito.add(i); const p = { x: CX[0] + .1, y: CX[1], z: CX[2] }; this.G.som.toca('trinco', p, .9, 1 + i * .15); this.G.fx.jato(10, p.x, p.y, p.z, { cor: [1, .85, .4], tam: .01, f: 1.4, vida: .35 }); }
   // chamada logo antes de desenhar: escurece tudo e usa uma luz que ja existe como lanterna do celular (luz nova travaria o jogo)
   luz() {
-    const G = this.G, R = G.rend; let q = 1; if (this.t === 'luz') { const t = this.idade(); q = t < .9 ? (Math.sin(t * 41) > .1 ? .9 : .2) : G.jogo ? .42 : .2; } else if (this.t === 'niver' && !this.f.v) q = lim(1 - (this.idade() - 3) * .4, .5, 1); const e = G.noPorao(G.cam.position.x, G.cam.position.z) && this.t !== 'luz' ? 1 : q; if (e === 1 && this.ex === 1) return; this.ex = this.t === 'luz' ? e : this.ex + (e - this.ex) * .12; if (Math.abs(this.ex - 1) < .01) this.ex = 1; R.toneMappingExposure = this.ex;
+    const G = this.G, R = G.rend; let q = 1; if (this.t === 'luz') { const t = this.idade(); q = t < .9 ? (Math.sin(t * 41) > .1 ? .9 : .2) : G.jogo ? .42 : .2; } else if (this.t === 'niver' && !this.f.v) q = lim(1 - (this.idade() - 3) * .4, .5, 1); const e = G.noPorao(G.cam.position.x, G.cam.position.z) && this.t !== 'luz' ? 1 : q; if (e === 1 && this.ex === 1) return; this.ex = this.t === 'luz' ? e : this.ex + (e - this.ex) * .12; if (Math.abs(this.ex - 1) < .01) this.ex = 1; R.toneMappingExposure = this.ex * G.expo;
     if (this.t !== 'luz') return; for (const [m, c] of this.bas) m.color.copy(c).multiplyScalar(Math.max(.04, e - .1)); const s = this.lan || G.W.slots[0]; if (!s || G.jogo || this.idade() < 1.2) return; if (!this.lan) { this.lan = s; s.d0 = s.l.distance; s.c0 = s.l.decay; } const d = this.v ||= new THREE.Vector3(); G.cam.getWorldDirection(d); s.l.position.copy(G.cam.position).addScaledVector(d, .35); s.l.position.y -= .12; s.l.color.setHex(0xe8f0ff); s.l.distance = 11; s.l.decay = 1.25; s.l.intensity = 38;
   }
   // ---------- fiscalizacao

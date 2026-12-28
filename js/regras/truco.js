@@ -1,25 +1,27 @@
-// Truco paulista (vira/manilha), 2x2 ou mano a mano, ate 12, com mao de onze, mao de ferro (11 a 11, no escuro) e sinal para o parceiro.
+// Truco 2x2 ou mano a mano, ate 12, com sinal para o parceiro. Dois jeitos: mineiro (manilhas fixas, mao vale 2, mao de dez) e paulista (vira, mao vale 1, mao de onze).
+// No mineiro nao tem vira: g.vira fica em -1, e e isso que diz qual dos dois esta na mesa.
 import { val, naipe, embaralha, isBot, robo, nivel, evento } from './comum.js';
 export const id = 'truco', lugares = 4;
 const ORD = [3, 4, 5, 6, 11, 10, 12, 0, 1, 2]; // 4 5 6 7 Q J K A 2 3
+const FIXA = { '4,3': 103, '7,2': 102, '1,1': 101, '7,0': 100 }; // zap, copas, espadilha, sete de ouros
 export const manilha = (vira) => ORD[(ORD.indexOf(val(vira)) + 1) % 10];
-export const forca = (c, vira) => (c < 0 ? -1 : val(c) === manilha(vira) ? 100 + naipe(c) : ORD.indexOf(val(c)));
-export const PROX = { 1: 3, 3: 6, 6: 9, 9: 12 }, NOME = { 3: 'TRUCO', 6: 'SEIS', 9: 'NOVE', 12: 'DOZE' };
+export const forca = (c, vira) => (c < 0 ? -1 : vira < 0 ? FIXA[(val(c) + 1) + ',' + naipe(c)] ?? ORD.indexOf(val(c)) : val(c) === manilha(vira) ? 100 + naipe(c) : ORD.indexOf(val(c)));
+const SOBE = [{ 1: 3, 3: 6, 6: 9, 9: 12 }, { 2: 4, 4: 6, 6: 10, 10: 12 }]; export const mineiro = (g) => g.vira < 0, prox = (g, v) => SOBE[mineiro(g) ? 1 : 0][v], limite = (g) => (mineiro(g) ? 10 : 11), NOME = { 3: 'TRUCO', 4: 'TRUCO', 6: 'SEIS', 9: 'NOVE', 10: 'DEZ', 12: 'DOZE' };
 export const equipe = (i) => i % 2;
 // sinais da mesa, pela forca da manilha: ouros mostra a lingua, espadas enche a bochecha, copas sobe a sobrancelha, zap pisca
-export const SINAL = ['Pica-fumo', 'Espadilha', 'Copas', 'Zap'], temSinal = (h, vira) => h.filter((c) => forca(c, vira) >= 100).map((c) => forca(c, vira) - 100).sort((a, b) => b - a);
+export const SINAL = ['Ouros', 'Espadilha', 'Copas', 'Zap'], temSinal = (h, vira) => h.filter((c) => forca(c, vira) >= 100).map((c) => forca(c, vira) - 100).sort((a, b) => b - a);
 export function comeca(S, C, modo) {
   let ord = S.seats.map((s, i) => (s ? i : -1)).filter((i) => i >= 0);
-  if (modo === 'x1') ord = ord.slice(0, 2); else ord = [0, 1, 2, 3];
-  S.g = { ord, pts: [0, 0], d: (C.rnd() * ord.length) | 0 }; mao(S, C);
+  const m = String(modo || ''); if (m.startsWith('x1')) ord = ord.slice(0, 2); else ord = [0, 1, 2, 3];
+  S.g = { ord, pts: [0, 0], d: (C.rnd() * ord.length) | 0, vira: m.endsWith('p') ? 0 : -1 }; mao(S, C);
 }
 function mao(S, C) {
   const g = S.g, n = g.ord.length; g.d = (g.d + 1) % n; const b = embaralha(Array.from({ length: 52 }, (_, i) => i).filter((c) => ORD.includes(val(c))), C.rnd);
-  g.h = g.ord.map((_, i) => b.slice(i * 3, i * 3 + 3)); g.vira = b[12]; g.tk = []; g.w = []; g.v = 1; g.rt = -1; g.ask = null; g.turn = g.lead = (g.d + 1) % n; g.ph = 'play'; g.res = null; g.hist = []; g.sn = {}; g.fe = 0; g.sb = g.ord.map(() => C.now + 2600 + C.rnd() * 5200);
+  g.h = g.ord.map((_, i) => b.slice(i * 3, i * 3 + 3)); const mi = mineiro(g), lim = limite(g); g.vira = mi ? -1 : b[12]; g.tk = []; g.w = []; g.v = mi ? 2 : 1; g.rt = -1; g.ask = null; g.turn = g.lead = (g.d + 1) % n; g.ph = 'play'; g.res = null; g.hist = []; g.sn = {}; g.fe = 0; g.sb = g.ord.map(() => C.now + 2600 + C.rnd() * 5200);
   g.nb = (g.nb || 0) + 1; g.bt = C.now + 1600; evento(S, 'deal');
-  const o = g.pts.map((p) => p === 11); if (o[0] !== o[1]) { g.ph = 'onze'; g.ot = o[0] ? 0 : 1; g.v = 3; } else if (o[0]) { g.fe = 1; evento(S, 'ferro'); }
+  const o = g.pts.map((p) => p === lim); if (o[0] !== o[1]) { g.ph = 'onze'; g.ot = o[0] ? 0 : 1; g.v = mi ? 4 : 3; } else if (o[0]) { g.fe = 1; evento(S, 'ferro'); }
 }
-export const podeTrucar = (g, i) => g.ph === 'play' && g.v < 12 && g.rt !== equipe(i) && !g.pts.includes(11) ;
+export const podeTrucar = (g, i) => g.ph === 'play' && g.v < 12 && g.rt !== equipe(i) && !g.pts.includes(limite(g));
 function fimMao(S, C, t, pts) { const g = S.g; g.ph = 'end'; g.res = t; g.ask = null; if (t >= 0) { g.pts[t] = Math.min(12, g.pts[t] + pts); evento(S, 'mao', t, pts); } else evento(S, 'mao', -1, 0); g.t = C.now + 3600; if (g.pts[t] >= 12) { g.ph = 'over'; g.t = C.now + 9000; evento(S, 'fim', t); } }
 export function vencedor(w) { if (!w.length) return null; if (w[0] === -1) { if (w.length > 1 && w[1] !== -1) return w[1]; if (w.length > 2) return w[2]; return null; } if (w.length > 1 && (w[1] === w[0] || w[1] === -1)) return w[0]; if (w.length > 2) return w[2] === -1 ? w[0] : w[2]; return null; }
 export function acao(S, C, seat, a, d) {
@@ -30,14 +32,14 @@ export function acao(S, C, seat, a, d) {
     const f = g.tk.map(([, c, x]) => (x ? -1 : forca(c, g.vira))), m = Math.max(...f), top = g.tk.filter((_, k2) => f[k2] === m), eq = new Set(top.map((x) => equipe(x[0]))); const w = eq.size > 1 ? -1 : [...eq][0];
     g.w.push(w); g.lead = top[0][0]; g.ph = 'trk'; g.t = C.now + 1700; evento(S, 'vaza', w, g.ord[top[0][0]]); return true;
   }
-  if (a === 'truco' && ((g.ph === 'play' && g.turn === i && podeTrucar(g, i)))) { g.ask = { by: i, t, v: PROX[g.v] }; g.ph = 'ask'; g.bt = C.now + 1500 + C.rnd() * 1500; evento(S, 'grito', seat, NOME[PROX[g.v]]); return true; }
+  if (a === 'truco' && ((g.ph === 'play' && g.turn === i && podeTrucar(g, i)))) { g.ask = { by: i, t, v: prox(g, g.v) }; g.ph = 'ask'; g.bt = C.now + 1500 + C.rnd() * 1500; evento(S, 'grito', seat, NOME[prox(g, g.v)]); return true; }
   if (g.ph === 'ask' && t !== g.ask.t) {
     if (a === 'aceita') { g.v = g.ask.v; g.rt = g.ask.t; g.ask = null; g.ph = 'play'; g.bt = C.now + 1200; evento(S, 'fala', seat, 'CAI!'); return true; }
     if (a === 'corre') { evento(S, 'fala', seat, 'Corri...'); fimMao(S, C, g.ask.t, g.v); return true; }
-    if (a === 'truco' && g.ask.v < 12) { g.v = g.ask.v; g.rt = g.ask.t; g.ask = { by: i, t, v: PROX[g.v] }; g.bt = C.now + 1500 + C.rnd() * 1500; evento(S, 'grito', seat, NOME[g.ask.v]); return true; }
+    if (a === 'truco' && g.ask.v < 12) { g.v = g.ask.v; g.rt = g.ask.t; g.ask = { by: i, t, v: prox(g, g.v) }; g.bt = C.now + 1500 + C.rnd() * 1500; evento(S, 'grito', seat, NOME[g.ask.v]); return true; }
   }
   if (a === 'sinal' && g.ord.length === 4 && !g.fe && ['play', 'ask', 'onze'].includes(g.ph)) { const s = d.s | 0; if (s < 0 || s > 3 || g.sn[i]?.includes(s) || g.h[i].length < 1) return false; (g.sn[i] ||= []).push(s); evento(S, 'sinal', seat, s); return true; }
-  if (g.ph === 'onze' && t === g.ot) { if (a === 'aceita') { g.ph = 'play'; g.bt = C.now + 1200; evento(S, 'fala', seat, 'Vamo jogar!'); return true; } if (a === 'corre') { evento(S, 'fala', seat, 'Essa não dá...'); fimMao(S, C, 1 - t, 1); return true; } }
+  if (g.ph === 'onze' && t === g.ot) { if (a === 'aceita') { g.ph = 'play'; g.bt = C.now + 1200; evento(S, 'fala', seat, 'Vamo jogar!'); return true; } if (a === 'corre') { evento(S, 'fala', seat, 'Essa não dá...'); fimMao(S, C, 1 - t, mineiro(g) ? 2 : 1); return true; } }
   return false;
 }
 const nota = (h, vira, jog = []) => { const f = h.map((c) => forca(c, vira)).sort((a, b) => b - a); const s = (x) => (x === undefined ? 0 : x >= 100 ? .74 + (x - 100) * .085 : x >= 9 ? .55 : x >= 8 ? .42 : x >= 7 ? .3 : .06); return s(f[0]) * .62 + s(f[1]) * .38 + (f.length > 2 ? s(f[2]) * .08 : 0); };

@@ -229,3 +229,4 @@ body.toque #mesa .dica.dt:not(.topo){right:auto;left:calc(92px + var(--sl));bott
 @media(max-height:470px){#gera{width:min(330px,40vw);padding:5px 10px 7px;font-size:14px;top:calc(6px + var(--st))}#gera .gc b{font-size:15px}#gera .pi{font-size:13px}#gera .gb{margin-top:5px}#gera .gb .bt{min-height:36px;font-size:14px;padding:2px 12px}#hud:has(#gera) #avisos{top:calc(112px + var(--st))}}
 @media(max-aspect-ratio:1/1){#gera{width:min(340px,64vw)}}
 body:has(#gera) #grito{top:44%}
+.fixas{gap:7px!important}.fixas b{font-size:16px;color:var(--creme)}.fixas b.vm{color:#ff8d76}body.toque .fixas{flex-wrap:wrap}

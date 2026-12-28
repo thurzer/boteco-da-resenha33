@@ -1,5 +1,5 @@
 // Jantinha de boteco: prato com arroz, tropeiro, mandioca, vinagrete e espetinho, mais os talheres e a estufa do balcao.
-import * as THREE from 'three'; import { blobMat } from './avatar.js';
+import * as THREE from 'three'; import { simplifica } from './longe.js'; import { blobMat } from './avatar.js';
 const rnd = (s) => () => ((s = (s * 16807) % 2147483647) - 1) / 2147483646, CC = new Map(), C = (h) => { let c = CC.get(h); if (!c) CC.set(h, c = new THREE.Color(h)); return c.clone(); }, mm = new THREE.Matrix4(), qq = new THREE.Quaternion(), ee = new THREE.Euler(), p0 = new THREE.Vector3(), s0 = new THREE.Vector3(), n0 = new THREE.Vector3(), v0 = new THREE.Vector3(), nm = new THREE.Matrix3();
 // junta muitas pecinhas numa malha so, com cor por vertice
 export class Massa {
@@ -13,8 +13,8 @@ export class Massa {
   poe0(f) { f(this); return this; }
   geo() { const g = new THREE.BufferGeometry(); g.setAttribute('position', new THREE.Float32BufferAttribute(this.p, 3)); g.setAttribute('normal', new THREE.Float32BufferAttribute(this.n, 3)); g.setAttribute('color', new THREE.Float32BufferAttribute(this.c, 3)); g.setIndex(this.i); g.passos = this.k; return g; }
 }
-// de longe um grao de arroz tem menos de um ponto de tela: metade deles basta
-function leve(g) { const I = g.index.array, K = g.passos, o = []; for (let k = 1; k < K.length; k++) { const a = K[k - 1], b = K[k]; if (b - a < 150 && k % 2) continue; for (let i = a; i < b; i++) o.push(I[i]); } const q = g.index; g.niveis = [q, new THREE.BufferAttribute(new q.array.constructor(o), 1)]; return g;
+// de longe um grao de arroz tem menos de um ponto de tela: os graos se juntam em montinhos
+function leve(g) { g.niveis = [g.index, simplifica(g, .0105, null, true).index]; return g;
 }
 const M = {}, mat = (k, o) => (M[k] ||= new THREE.MeshStandardMaterial({ vertexColors: true, envMapIntensity: .8, ...o })), G = {}, geo = (k, f) => { let g = G[k]; if (!g) { g = G[k] = f(); g.fixo = 1; } return g; };
 const fosco = () => mat('f', { roughness: .72 }), molhado = () => mat('m', { roughness: .42, envMapIntensity: .8 }), louca = () => mat('l', { roughness: .22, envMapIntensity: .5 }), aco = () => mat('a', { roughness: .32, metalness: 1, envMapIntensity: 1.5, side: THREE.DoubleSide });

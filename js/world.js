@@ -1,5 +1,5 @@
 // Carrega o salao (geometria do Blender + luz assada) e cuida das luzes que so afetam objetos moveis.
-import * as THREE from 'three';
+import * as THREE from 'three'; import { longe as longePeca, reparte } from './longe.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
 import { tex } from './texturas.js'; import { sombreia, LFS } from './sombra.js'; import { pocas } from './chuva.js'; import { criaCeu } from './ceu.js'; export { tex };
@@ -21,9 +21,17 @@ function bakeOnly(m, dentro, molha) {
   m.customProgramCacheKey = () => 'assado' + (dentro ? 1 : 0) + (molha ? 'm' : ''); return m;
 }
 const TC = {}, FORA = /calcada|asfalto|reboco/, T = (k, o = {}) => ({ ...(TC[k] ||= ((pri) => ({ map: tex(`assets/tex/${k}_c.webp`, { srgb: true, pri }), normalMap: tex(`assets/tex/${k}_n.webp`, { pri }), roughnessMap: tex(`assets/tex/${k}_r.webp`, { pri }) }))(FORA.test(k) ? 4 : 2)), roughness: 1, ...o });
+// piso encerado: o reflexo das lampadas estica no chao conforme o olhar (raio refletido contra cada lampada, sem desenhar a cena de novo)
+function encera(m, L, f) {
+  const P = [...L.globos.map((p) => new THREE.Vector4(p[0], p[1], p[2], 1)), ...L.lamps.filter((l) => l[0] > -12 && l[1] < 2.15 && l[2] < 5).map((l) => new THREE.Vector4(l[0], l[1] + .03, l[2], .45))].slice(0, 22), a = m.onBeforeCompile, ch = m.customProgramCacheKey?.() || '';
+  m.onBeforeCompile = (s, r) => { a?.call(m, s, r); s.uniforms.lpE = { value: P }; s.vertexShader = s.vertexShader.replace('#include <common>', '#include <common>\nvarying vec3 vPe;').replace('#include <fog_vertex>', '#include <fog_vertex>\nvPe = (modelMatrix * vec4(transformed, 1.)).xyz;'); s.fragmentShader = s.fragmentShader.replace('#include <common>', `#include <common>\nvarying vec3 vPe; uniform vec4 lpE[${P.length}];`).replace('#include <opaque_fragment>', `{ vec3 V = normalize(vPe - cameraPosition), N = normalize(vec3(0., 1., 0.) + (vec4(normal - normalize(vNormal), 0.) * viewMatrix).xyz * .12), R = reflect(V, N); float fr = .035 + .965 * pow(1. - max(0., -V.y), 5.), sg = .23, q = 0.; for (int i = 0; i < ${P.length}; i++) { vec3 D = lpE[i].xyz - vPe; float t = max(0., dot(D, R)), w = sg * (.55 + t * .16); vec3 d = D - R * t; q += lpE[i].w * exp(-dot(d, d) / (w * w)) * .26 / (w * w + .03); } outgoingLight += vec3(1., .66, .36) * min(q, 9.) * (fr * 1.9 + .3) * (1. - smoothstep(.2, .75, roughnessFactor) * .6) * ${f.toFixed(2)}; }\n#include <opaque_fragment>`); };
+  m.customProgramCacheKey = () => ch + 'encera' + P.length + f;
+}
 export { LFB, LFM }; export const DEF = {
-  floor: () => T('floor', { normalScale: new THREE.Vector2(.45, .45), roughness: .8 }), azulejo: () => T('azulejo'), darkwood: () => T('darkwood'), midwood: () => T('midwood'), lane: () => T('lane', { normalScale: new THREE.Vector2(.25, .25) }), brick: () => T('brick'),
-  plaster: () => T('plaster', { normalScale: new THREE.Vector2(.5, .5) }), felt: () => T('felt', { vertexColors: true, roughnessMap: null, roughness: .96, envMapIntensity: .3 }), leather: () => T('leather', { vertexColors: true }),
+  tabua: () => T('tabua', { normalScale: new THREE.Vector2(.5, .5), envMapIntensity: 1.2 }), metro: () => T('metro', { normalScale: new THREE.Vector2(.8, .8), envMapIntensity: 1.4 }),
+  ladrilho: () => T('ladrilho', { normalScale: new THREE.Vector2(.5, .5), roughness: .85 }), taco: () => T('taco', { normalScale: new THREE.Vector2(.45, .45), roughness: .85 }), parede: () => T('parede', { normalScale: new THREE.Vector2(.5, .5) }), forro: () => T('forro', { normalScale: new THREE.Vector2(.6, .6) }), signs5: () => ({ map: tex('assets/tex/signs5_c.webp', { srgb: true, repeat: false, pri: 2 }), roughness: .6 }),
+  azulejo: () => T('azulejo'), darkwood: () => T('darkwood'), midwood: () => T('midwood'), lane: () => T('lane', { normalScale: new THREE.Vector2(.25, .25) }), brick: () => T('brick'),
+  felt: () => T('felt', { vertexColors: true, roughnessMap: null, roughness: .96, envMapIntensity: .3 }), leather: () => T('leather', { vertexColors: true }),
   paint: () => ({ vertexColors: true, roughness: .82 }), gloss: () => ({ vertexColors: true, roughness: .24 }), metal: () => ({ vertexColors: true, roughness: .24, metalness: 1 }), mirror: () => ({ color: 0x9aa0a6, roughness: .1, metalness: 1 }),
   glass: () => ({ vertexColors: true, roughness: .06, transparent: true, opacity: .72, depthWrite: true, envMapIntensity: 1.6 }), cloth: () => ({ vertexColors: true, roughness: .9, side: THREE.DoubleSide }), leaf: () => ({ vertexColors: true, roughness: .55, side: THREE.DoubleSide }),
   calcada: () => T('calcada', { normalScale: new THREE.Vector2(.6, .6) }), asfalto: () => T('asfalto', { normalScale: new THREE.Vector2(.6, .6) }), tile: () => T('tile'), piso: () => T('piso', { normalScale: new THREE.Vector2(.4, .4) }), reboco: () => T('reboco', { vertexColors: true, normalScale: new THREE.Vector2(.5, .5) }), signs2: () => ({ map: tex('assets/tex/signs2_c.webp', { srgb: true, repeat: false }), roughness: .7 }),
@@ -35,7 +43,7 @@ export async function loadWorld(renderer, scene, step = () => {}) {
   const [layout, ...partes] = await Promise.all([cedo('assets/layout.json').then((r) => r.json()), parseGLB('assets/bar.json').then((g) => { step(); return g; }), parseGLB('assets/salao.json'), parseGLB('assets/rua.json')]);
   const LM = {}; for (const k of 'ABGCD') { LM[k] = tex(`assets/tex/lm_${k}.webp`, { srgb: true, repeat: false, mips: false, pri: 'ABG'.includes(k) ? 1 : 3 }); LM[k].channel = 1; }
   const mats = {}, root = new THREE.Group(); root.name = 'bar'; const meshes = []; for (const g of partes) { g.scene.updateMatrixWorld(true); g.scene.traverse((o) => o.isMesh && meshes.push(o)); }
-  let neon;
+  let neon; const detalhe = [];
   for (const o of meshes) {
     const [atl, k] = (o.material.name || o.name).split('#')[0].split('|');
     const id = atl + k;
@@ -45,11 +53,11 @@ export async function loadWorld(renderer, scene, step = () => {}) {
       else if (k === 'shade') mats[id] = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.15, .78, .45) });
       else if (k === 'signs_e') { mats[id] = new THREE.MeshBasicMaterial({ map: tex('assets/tex/signs_c.webp', { srgb: true, repeat: false }) }); mats[id].color.setScalar(1.02); }
       else if (k === 'signs2_e') { mats[id] = new THREE.MeshBasicMaterial({ map: tex('assets/tex/signs2_c.webp', { srgb: true, repeat: false }) }); mats[id].color.setScalar(.92); }
-      else mats[id] = bakeOnly(new THREE.MeshStandardMaterial({ ...DEF[k](), lightMap: LM[atl], lightMapIntensity: Math.PI * 4 }), 'ABG'.includes(atl), atl === 'C' && (k === 'asfalto' || k === 'calcada'));
+      else mats[id] = bakeOnly(new THREE.MeshStandardMaterial({ ...DEF[k](), lightMap: LM[atl], lightMapIntensity: Math.PI * 4 }), 'ABG'.includes(atl), atl === 'C' && (k === 'asfalto' || k === 'calcada')); if (/^A(tabua|taco)$/.test(id)) encera(mats[id], layout, k === 'taco' ? .16 : .8);
     }
-    const m = new THREE.Mesh(o.geometry, mats[id]); m.matrixAutoUpdate = false; m.matrix.copy(o.matrixWorld); m.name = id; m.receiveShadow = false; m.fora = 'CDL'.includes(atl); root.add(m);
+    const m = new THREE.Mesh(o.geometry, mats[id]); m.matrixAutoUpdate = false; m.matrix.copy(o.matrixWorld); m.name = id; m.receiveShadow = false; m.fora = 'CDL'.includes(atl); const nt = (m.geometry.index?.count ?? 0) / 3; root.add(...('CD'.includes(atl) && nt > 3000 ? reparte(m, atl === 'D' ? (a) => (a.x < -17 ? 0 : 1) : (a) => (a.x > 11.9 ? 2 : a.x < -17 ? 0 : a.x < -11.9 ? 1 : 3)) : [m])); if (/^[BG]glass$/.test(id)) detalhe.push([m, .016, 4.8, null, true]);
   }
-  scene.add(root); const ceu = criaCeu(scene);
+  scene.add(root); for (const q of detalhe) longePeca(...q); const ceu = criaCeu(scene);
   // luzes dinamicas (so personagens e objetos moveis)
   scene.add(new THREE.AmbientLight(0xffe0c4, .5)); // (HemisphereLight gera NaN no r188)
   const L = layout.lamps.map(([x, y, z, w]) => ({ p: new THREE.Vector3(x, y + .42, z), c: new THREE.Color(1, .76, .5), i: w * .145 }));
@@ -58,13 +66,13 @@ export async function loadWorld(renderer, scene, step = () => {}) {
   for (const [x, y, z, r, g, b, i] of layout.luzes || []) L.push({ p: new THREE.Vector3(x, y, z), c: new THREE.Color(r, g, b), i });
   const slots = []; const setLights = (n) => { while (slots.length > n) scene.remove(slots.pop().l); while (slots.length < n) { const l = new THREE.PointLight(0xffffff, 0, 9, 1.6); scene.add(l); slots.push({ l, s: null, k: 0 }); } };
   // de dentro do bar, o casario e o ceu so entram no desenho quando a janela ou a porta aparecem na tela
-  const longe = root.children.filter((m) => /^[DL]/.test(m.name)).concat(ceu), VAO = new THREE.Box3(new THREE.Vector3(-12.4, 0, -3.1), new THREE.Vector3(-11.9, 3.1, 3)), PM_ = new THREE.Matrix4(), FR_ = new THREE.Frustum(); let vendo = true; const vista = (v) => { if (v === vendo) return; vendo = v; for (const m of longe) m.visible = v; };
+  const longe = root.children.filter((m) => /^[DL]/.test(m.name)).concat(ceu), VAO = new THREE.Box3(new THREE.Vector3(-12.4, 0, -3.1), new THREE.Vector3(-11.9, 3.1, 3)), PM_ = new THREE.Matrix4(), todos = () => { for (const m of longe) m.visible = true; vendo = true; }, FR_ = new THREE.Frustum(); let vendo = true; const vista = (v) => { if (v === vendo) return; vendo = v; for (const m of longe) m.visible = v; };
   // da rua, o que esta la dentro so entra no desenho com a porta ou a janela na tela e por perto; de longe, um clarao faz as vezes do salao
   const VAOS = [[-3, .95, .8, 3.05], [1.5, 0, 2.9, 2.35]], DT = 5, din = new Map(), CX = new THREE.Box3(), clarao = new THREE.Group(); { const cg = (z0, y0, z1, y1) => { const g = new THREE.PlaneGeometry(z1 - z0, y1 - y0); g.setAttribute('color', new THREE.Float32BufferAttribute([.36, .17, .055, .36, .17, .055, .13, .055, .02, .13, .055, .02], 3)); const m = new THREE.Mesh(g, new THREE.MeshBasicMaterial({ vertexColors: true })); m.rotation.y = -Math.PI / 2; m.position.set(-11.9, (y0 + y1) / 2, (z0 + z1) / 2); clarao.add(m); }; cg(...VAOS[0]); cg(...VAOS[1]); clarao.visible = false; clarao.userData.pessoa = 1; scene.add(clarao); }
   const separa = () => { (function desce(o) { if (o.userData.pessoa || o.isLight) return; if (o.isMesh && !o.isSkinnedMesh) { let q = din.get(o); if (!q) din.set(o, q = { v: -1, f: 0 }); const g = o.geometry, v = o.isInstancedMesh ? o.instanceMatrix.version : 0, e = o.matrixWorld.elements; if (q.v !== v || q.x !== e[12] || q.z !== e[14] || q.g !== g) { q.v = v; q.x = e[12]; q.z = e[14]; q.g = g; if (o.isInstancedMesh) { o.computeBoundingBox(); CX.copy(o.boundingBox); } else { if (!g.boundingBox) g.computeBoundingBox(); CX.copy(g.boundingBox); } CX.applyMatrix4(o.matrixWorld); q.f = CX.min.x > -12.15 && CX.max.x < 1e3 ? 1 : 0; } if (q.f) { o.layers.disable(0); o.layers.enable(DT); } else if (o.layers.isEnabled(DT)) { o.layers.disable(DT); o.layers.enable(0); } } for (const c of o.children) desce(c); })(scene); };
   const junta = () => { for (const o of din.keys()) if (o.layers.isEnabled(DT)) { o.layers.disable(DT); o.layers.enable(0); } din.clear(); clarao.visible = false; }; let tSep = 0, foraD = false;
   const daRua = (dt, cam) => { const p = cam.position; if (p.x > -12.4) { if (foraD) { foraD = false; junta(); cam.layers.disable(DT); } return; } if (!foraD) { foraD = true; tSep = 0; } if ((tSep -= dt) <= 0) { tSep = 1.5; separa(); } const lg = Math.hypot(p.x + 12.2, p.z) > 15.5, vz = FR_.intersectsBox(VAO); clarao.visible = lg && vz; if (!lg && vz) cam.layers.enable(DT); else cam.layers.disable(DT); };
-  let lado = 0; function update(dt, cam) { ceu.material.uniforms.t.value += dt; PM_.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); FR_.setFromProjectionMatrix(PM_); daRua(dt, cam); if (cam.position.x > -12) { vista(cam.position.z < 8.05 && FR_.intersectsBox(VAO)); } else vista(true); 
+  let lado = 0; function update(dt, cam) { ceu.material.uniforms.t.value += dt; PM_.multiplyMatrices(cam.projectionMatrix, cam.matrixWorldInverse); FR_.setFromProjectionMatrix(PM_); daRua(dt, cam); if (cam.position.x > -12) { vista(cam.position.z < 8.05 && FR_.intersectsBox(VAO)); } else vista(true); if (vendo) for (const m of longe) if (m.cx) m.visible = FR_.intersectsBox(m.cx);
     const f = cam.position.x < -12 ? 1 : 2; if (f !== lado) { lado = f; for (const m of root.children) m.renderOrder = m.material.transparent ? 0 : m.fora === (f === 1) ? -2 : -1; } // o que esta perto primeiro: o resto nem gasta pixel
     const ab = cam.position.z > 8.1 && cam.position.x > -3 && cam.position.x < 9 ? 1 : 0; for (const s of L) s.d = s.p.distanceToSquared(cam.position) - (s.i0 || s.i) * .3 + ((s.por || 0) === ab ? 0 : 1e5); const want = [...L].sort((a, b) => a.d - b.d).slice(0, slots.length);
     for (const sl of slots) {
@@ -73,12 +81,13 @@ export async function loadWorld(renderer, scene, step = () => {}) {
       if (sl.s?.por) sl.l.color.copy(sl.s.c); sl.l.intensity = sl.s ? sl.s.i * Math.max(0, sl.k) : 0;
     }
   }
-  function bakeEnv() {
+  for (const m of longe) if (m.geometry.index) { if (!m.geometry.boundingBox) m.geometry.computeBoundingBox(); if (m !== ceu) m.cx = m.geometry.boundingBox.clone().applyMatrix4(m.matrix); }
+  function bakeEnv() { todos();
     const pm = new THREE.PMREMGenerator(renderer), t = pm.fromScene(scene, .015, .1, 40, { size: 256, position: new THREE.Vector3(0, 1.9, 1.6) }).texture;
     scene.environment = t; scene.environmentIntensity = .85; pm.dispose();
   }
   // reflexo proprio da rua (predios e neons): fotografa so a rua, com material simples, para nao engasgar o jogo
-  let jaR = 0; const ruaPronta = () => Object.entries(mats).every(([k, m]) => k[0] !== 'C' || [m.map, m.lightMap].every((t) => !t || t.pronta)); function envRua() {
+  let jaR = 0; const ruaPronta = () => Object.entries(mats).every(([k, m]) => k[0] !== 'C' || [m.map, m.lightMap].every((t) => !t || t.pronta)); function envRua() { todos();
     if (jaR) return; jaR = 1; const pm = new THREE.PMREMGenerator(renderer), sc = new THREE.Scene(), B = new Map(); sc.background = scene.background; for (const o of root.children) { if (!o.fora) continue; const a = o.material; let b = B.get(a); if (!b) { b = new THREE.MeshBasicMaterial({ map: a.map || null, lightMap: a.lightMap || null, lightMapIntensity: a.lightMapIntensity ?? 1, vertexColors: a.vertexColors, side: a.side, alphaTest: a.alphaTest, transparent: a.transparent, depthWrite: a.depthWrite }); b.color.copy(a.color || b.color); B.set(a, b); } const c = new THREE.Mesh(o.geometry, b); c.matrixAutoUpdate = false; c.matrix.copy(o.matrix); sc.add(c); }
     const t = pm.fromScene(sc, .01, .1, 50, { size: 256, position: new THREE.Vector3(-17.5, 1.5, .5) }).texture; for (const [k, m] of Object.entries(mats)) if (k[0] === 'C' && m.isMeshStandardMaterial) { m.envMap = t; m.envMapIntensity *= .85; } for (const b of B.values()) b.dispose(); pm.dispose();
   }

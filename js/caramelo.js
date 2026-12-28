@@ -4,7 +4,7 @@ const lim = (x, a, b) => Math.max(a, Math.min(b, x)), ang = (a) => Math.atan2(Ma
 const B64 = (s, T) => { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return new T(u.buffer); };
 const gira = (y, z, t) => { const c = Math.cos(t), s = Math.sin(t); return [y * c - z * s, y * s + z * c]; };
 // lugares preferidos: x, z, para onde olha, o que costuma fazer la
-const LUG = [[-9.7, 3.6, 2.4, 'senta'], [-6.2, 3.9, 0, 'senta'], [-1.0, 1.35, 1.2, 'cheira'], [2.9, 3.9, 2.6, 'deita'], [6.0, 3.4, -2.2, 'deita'], [10.9, 3.6, -1.9, 'dorme'], [9.4, -2.2, -1.5, 'cheira'], [2.2, -1.7, .4, 'coca'], [-2.2, -2.9, 1.6, 'senta'], [-8.6, -2.6, .8, 'dorme'], [-10.8, 1.2, 1.5, 'coca'], [-14.6, 2.4, -1.6, 'senta'], [-17.6, 4.6, 1.2, 'cheira'], [-15.2, -2.4, -.6, 'deita']], T0 = 17;
+const LUG = [[-9.7, 3.6, 2.4, 'senta'], [-6.2, 3.9, 0, 'senta'], [-1.0, 1.55, 1.2, 'cheira'], [2.9, 3.2, 2.6, 'deita'], [5.2, 2.0, -2.2, 'deita'], [9.3, 5.0, -1.9, 'dorme'], [11.0, -.6, -1.5, 'cheira'], [-.05, -2.7, .4, 'coca'], [-4.5, -2.6, 1.6, 'senta'], [-9.6, 1.2, .8, 'dorme'], [-7.2, 1.0, 1.5, 'coca'], [-14.6, 2.4, -1.6, 'senta'], [-17.6, 4.6, 1.2, 'cheira'], [-15.2, -2.4, -.6, 'deita']], T0 = 17;
 const sorte = (n) => { const s = Math.sin(n * 127.1 + 11.7) * 43758.5453; return s - Math.floor(s); };
 // poses: q bacia, l lombo, p peito, y/z da bacia, dianteiras e traseiras [z, y], angulo do pe, abre o joelho, pescoco, cabeca, rabo
 const POSE = {

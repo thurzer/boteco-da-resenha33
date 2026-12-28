@@ -3,7 +3,7 @@
 import * as THREE from 'three'; import { h, $, aviso, bt, op, painel, fecha, grito, linha } from './ui.js'; import { Pessoa } from './pessoas.js'; import { CAST } from './avatar.js'; import { avatarBot } from './gente.js'; import { PERG, PALAVRAS, sim, restam, melhorPergunta } from './palavras.js';
 const esc = (a) => a[(Math.random() * a.length) | 0], lim = (x, a, b) => Math.max(a, Math.min(b, x)), mist = (a) => { a = [...a]; for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }, ang = (a) => Math.atan2(Math.sin(a), Math.cos(a)), agora = () => performance.now();
 export const JOGOS = { det: { n: 'Detetive', d: 'Alguém aqui mata com uma piscada. O detetive precisa prender antes que sobre um só.' }, quem: { n: 'Quem sou eu?', d: 'Cada um com um papel na testa. Todo mundo vê o seu, menos você.' } };
-const NOMES = ['Dona Cida', 'Zé Bala', 'Pescoço', 'Marreco', 'Gleice', 'Tonhão', 'Pipoca', 'Neide', 'Cabeça', 'Seu Osmar'], PONTOS = [[.1, 2.6], [1.5, 3.2], [-3, 3.5], [-7.4, 3.5], [3.3, 1.5], [8.9, -1.5], [5.6, 2.1], [-10.4, 3], [-2.4, -2.6], [7.6, 3.4], [.2, -3], [-9.8, .4], [4.4, 3.6]];
+const NOMES = ['Dona Cida', 'Zé Bala', 'Pescoço', 'Marreco', 'Gleice', 'Tonhão', 'Pipoca', 'Neide', 'Cabeça', 'Seu Osmar'], PONTOS = [[.1, 2.6], [1.5, 3.2], [-3, 3.5], [-7.4, 3.5], [3.6, 2.2], [8.9, 2.1], [5.4, 2.1], [-10.4, 3], [-4.5, -2.3], [9.2, 4.6], [-.1, -2.9], [-9.6, 1.35], [4.4, 3.4]];
 const PAPO = ['Tô de olho em você.', 'Não fui eu, hein!', 'Tá todo mundo muito calmo.', 'Alguém viu quem foi?', 'Para de me encarar!', 'Esse aí tá estranho.', 'Eu nem sei piscar.'], VE = 6.5;
 const VIVO = 2, TOTAL = { det: 7, quem: 4 }, MAX = 10;
 const num = (x) => Number.isFinite(x);

@@ -1,6 +1,6 @@
 // Seu Valter, o seguranca: recebe pelo nome, da um toque com dica, acode quem bebeu demais, separa briga la dentro e faz a ronda.
 import { Pessoa } from './pessoas.js'; import { STAFF } from './avatar.js'; import { Atende } from './atende.js'; import { salva } from './ui.js';
-const esc = (a) => a[(Math.random() * a.length) | 0], POSTO = [-12.74, 3.56, -Math.PI / 2], RONDA = [[-10.7, .7, 1.3], [-14.6, -3.2, -2.4], [-14.9, 3.4, .2], [-10.4, 2.9, 2.2]];
+const esc = (a) => a[(Math.random() * a.length) | 0], POSTO = [-12.74, 3.56, -Math.PI / 2], RONDA = [[-10.7, 1.15, 1.3], [-14.6, -3.2, -2.4], [-14.9, 3.4, .2], [-10.4, 2.9, 2.2]];
 const ENTRA = ['Boa noite, @! Fica à vontade.', 'Opa, @! Pode entrar.', '@ na casa! Hoje promete.', 'Bem na hora, @. O chope tá gelado.'], SAI = ['Já vai, @? Tá cedo!', 'Vai pela sombra, @.', 'Tomar um ar, @? Tá certo.', 'Volta sempre, @!'], TORTO = ['@, nada de dirigir, hein!', 'Devagar na branquinha, @.', 'Segura na parede, @. Tá tudo bem.'];
 const DICAS = ['O porão fica no fundo. A senha é com quem abriu a casa.', 'Dogão na janela da Zefa: forra o estômago e a bebida pega mais leve.', 'No truco, blefe bom é blefe raro.', 'Na sinuca, mira a parte da bola que fica longe da caçapa.', 'O Marreta avisa antes do soco forte. Defende e bate.', 'Coloca o copo na mesa que ele fica te esperando.', 'Faltou gente na mesa? Os bots completam.', 'Bola de boliche: joga no bolso, não no meio do pino da frente.', 'Tá liso? O Nonato pendura. Mas anota.', 'Café e açaí dão um pique. Água cura o porre.'];
 export class Porteiro {

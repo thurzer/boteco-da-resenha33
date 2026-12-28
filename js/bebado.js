@@ -2,7 +2,7 @@
 import * as THREE from 'three'; import { aviso, salva } from './ui.js';
 const lim = (x, a, b) => Math.max(a, Math.min(b, x)), sm = (a, b, x) => { x = lim((x - a) / (b - a), 0, 1); return x * x * (3 - 2 * x); }, rnd = (n) => (Math.random() - .5) * 2 * n, esc = (a) => a[(Math.random() * a.length) | 0];
 export const NIVEIS = [[.12, 'Alegrinho'], [.3, 'Tonto'], [.55, 'Bêbado'], [.8, 'Trêbado']], FALA = ['Bateu! Você tá alegrinho.', 'O chão começou a mexer. Você tá tonto.', 'Tá bêbado. Uma água cairia bem.', 'Trêbado! Mais uma dose e você apaga.'];
-const ONDE = [['no palco', 2.9, 6.9, 3.1], ['na calçada', -13.6, 4.4, -1.6], ['no chão do banheiro', 15.2, -1.4, 0], ['do lado da vitrola', -.5, 6.6, 2.4], ['no meio da rua', -18, 6.4, 1.2], ['no pé da mesa de sinuca', -4.6, 1.75, .4], ['na pista de dança', .6, 2.7, 2]];
+const ONDE = [['no palco', 2.9, 6.9, 3.1], ['na calçada', -13.6, 4.4, -1.6], ['no chão do banheiro', 15.2, -1.4, 0], ['do lado da vitrola', -.5, 6.6, 2.4], ['no meio da rua', -18, 6.4, 1.2], ['no pé da mesa de sinuca', -2.3, .3, .4], ['na pista de dança', 2.9, 5.2, 2]];
 const FS = `uniform sampler2D a,p;uniform float k,t,o,r,m;varying vec2 u;
 void main(){vec2 c=u-.5;vec2 q=u+k*.011*vec2(sin(u.y*6.5+t*1.25)+.45*sin(u.y*15.-t*.8),cos(u.x*r*4.6+t*1.05)+.4*sin(u.x*11.+t*.6));q=(q-.5)*(1.-k*.035-k*.012*sin(t*.9))+.5;
 float s=sm;vec2 d=vec2(cos(t*.37),.45*sin(t*.53))*k*(.010+.020*s);vec4 A=texture2D(a,q+d),B=texture2D(a,q-d);vec4 C=mix(A,B,.5*smoothstep(.05,.45,k));
