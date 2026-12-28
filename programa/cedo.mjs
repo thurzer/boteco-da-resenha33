@@ -1,0 +1,7 @@
+// refaz o bloco <!-- cedo --> do index.html: modulos estaticos em ordem de importacao. uso: node tools/cedo.mjs
+import { readFileSync as le, writeFileSync as poe, existsSync } from 'fs'; import { dirname, join, normalize } from 'path';
+const R = new URL('..', import.meta.url).pathname, visto = new Set(), mapa = JSON.parse(/<script type="importmap">([\s\S]*?)<\/script>/.exec(le(R + 'index.html', 'utf8'))[1]).imports;
+const acha = (q, de) => { if (q.startsWith('.')) return normalize(join(dirname(de), q)); for (const k of Object.keys(mapa).sort((a, b) => b.length - a.length)) if (q === k || (k.endsWith('/') && q.startsWith(k))) return normalize(mapa[k] + q.slice(k.length)); return null; };
+const anda = (f) => { if (visto.has(f) || !existsSync(R + f)) return; visto.add(f); const s = le(R + f, 'utf8'); for (const m of s.matchAll(/(?:^|[;\n}\s])(?:import|export)\s*(?:[\w*{][^'"();]*?from\s*)?['"]([^'"]+)['"]/g)) { const q = acha(m[1], f); if (q) anda(q); } };
+anda('js/main.js'); const jj = ['assets/bar.json', 'assets/salao.json', 'assets/rua.json', 'assets/layout.json', 'assets/anim_m.json'], b = `<!-- cedo -->\n<script>globalThis.cedo={};for(const u of ${JSON.stringify(jj)}){(cedo[u]=fetch(u)).catch(()=>{})}</script>\n${[...visto].map((f) => `<link rel="modulepreload" href="${f}">`).join('\n')}\n<!-- /cedo -->`;
+const h = le(R + 'index.html', 'utf8'), n = h.replace(/<!-- cedo -->[\s\S]*?<!-- \/cedo -->/, b); if (n === h) console.log('igual'); poe(R + 'index.html', n); console.log(visto.size, 'modulos');

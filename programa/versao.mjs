@@ -1,0 +1,4 @@
+// escreve versao.json (a lista que o executavel compara para baixar so o que mudou). uso: node versao.mjs <pasta do jogo> <versao> "<novidades>"
+import { readdirSync, readFileSync, writeFileSync, statSync } from 'fs'; import { join } from 'path'; import { createHash } from 'crypto';
+const [, , R, v = '1', nota = ''] = process.argv, arquivos = {}; const anda = (d) => { for (const f of readdirSync(join(R, d)).sort()) { const p = d ? d + '/' + f : f; if (f.startsWith('.') || ['versao.json', 'README.md', 'programa'].includes(p)) continue; if (statSync(join(R, p)).isDirectory()) anda(p); else { const b = readFileSync(join(R, p)); arquivos[p] = [createHash('sha256').update(b).digest('hex'), b.length]; } } };
+anda(''); writeFileSync(join(R, 'versao.json'), JSON.stringify({ v, data: new Date().toISOString().slice(0, 19), nota, arquivos })); console.log(v, Object.keys(arquivos).length, 'arquivos');

@@ -1,0 +1,10 @@
+Programa de Windows do Boteco da Resenha (Electron 45.8.2)
+- principal.js: janela, servidor local do jogo e atualizacao
+- acervo.js: guarda os arquivos do jogo e troca so os que mudaram
+- entrada.html e entrada.js: tela de abertura
+- config.json: endereco de onde o programa baixa as novidades
+
+Montar o instalador:
+1. copie o jogo (tudo da raiz menos programa/, README.md e arquivos ocultos) para uma pasta
+2. npm i electron-builder@26.18.0 numa pasta a parte
+3. electron-builder --win --x64 --projectDir programa --config monta.json, com extraResources apontando a pasta do passo 1 para "jogo"

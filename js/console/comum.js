@@ -1,0 +1,49 @@
+// Pecas comuns dos cartuchos do MegaBoteco: cores, texto, rostinhos, particulas e a base de cada jogo.
+export const W = 640, H = 360, CP = ['#ffce3a', '#37b6ff', '#ff5546', '#58dd7c'], ESC = '#17120e';
+export const lim = (x, a, b) => Math.max(a, Math.min(b, x)), mix = (a, b, k) => a + (b - a) * k, sm = (x) => { x = lim(x, 0, 1); return x * x * (3 - 2 * x); };
+export const rng = (s) => { s = (s >>> 0) || 1; return () => { s = (Math.imul(s, 1664525) + 1013904223) >>> 0; return s / 4294967296; }; };
+export function txt(g, t, x, y, px, cor = '#fff', o = {}) { g.font = `${o.f === 'b' ? (o.w || 700) + ' ' : ''}${px}px ${o.f === 'b' ? 'Barlow,Arial' : 'Bungee,Impact'}`; g.textAlign = o.al || 'center'; g.textBaseline = 'middle'; if (o.b) { g.lineJoin = 'round'; g.lineWidth = o.lw || px * .22; g.strokeStyle = o.b; g.strokeText(t, x, y, o.max); } g.fillStyle = cor; g.fillText(t, x, y, o.max); }
+export function caixa(g, x, y, w, h, r, cor, borda, lw = 2) { g.beginPath(); g.roundRect(x, y, w, h, r); if (cor) { g.fillStyle = cor; g.fill(); } if (borda) { g.strokeStyle = borda; g.lineWidth = lw; g.stroke(); } }
+export const bola = (g, x, y, r, c) => { g.fillStyle = c; g.beginPath(); g.arc(x, y, r, 0, 7); g.fill(); };
+export const grad = (g, y0, y1, ...c) => { const q = g.createLinearGradient(0, y0, 0, y1); c.forEach((k, i) => q.addColorStop(i / (c.length - 1), k)); return q; };
+export const poli = (g, c, ...p) => { g.fillStyle = c; g.beginPath(); for (let i = 0; i < p.length; i += 2) g.lineTo(p[i], p[i + 1]); g.closePath(); g.fill(); };
+// rosto do jogador (foto tirada do boneco 3D na hora) recortado em circulo; sem foto, vira uma carinha
+export function rosto(g, s, x, y, r, o = {}) {
+  g.save(); g.translate(x, y); if (o.gira) g.rotate(o.gira); g.scale(o.sx || 1, o.sy || 1); g.beginPath(); g.arc(0, 0, r, 0, 7); g.fillStyle = s?.cor || '#999'; g.fill(); if (s?.img) { g.save(); g.clip(); g.drawImage(s.img, -r * 1.02, -r * 1.02, r * 2.04, r * 2.04); g.restore(); } else { bola(g, -r * .32, -r * .1, r * .13, ESC); bola(g, r * .32, -r * .1, r * .13, ESC); g.strokeStyle = ESC; g.lineWidth = r * .1; g.lineCap = 'round'; g.beginPath(); g.arc(0, r * .1, r * .42, .4, 2.74); g.stroke(); if (s?.bot) { g.fillStyle = ESC; g.fillRect(-r * .7, -r * .62, r * 1.4, r * .16); } } g.beginPath(); g.arc(0, 0, r, 0, 7); g.lineWidth = o.lw || Math.max(1.5, r * .12); g.strokeStyle = o.borda || s?.cor || '#fff'; g.stroke(); g.restore();
+}
+export class Part { // particulas simples
+  constructor() { this.a = []; } poe(x, y, n, c, o = {}) { for (let i = 0; i < n && this.a.length < 260; i++) { const an = o.an !== undefined ? o.an + (Math.random() - .5) * (o.ab ?? 1) : Math.random() * 6.283, v = (o.v || 90) * (.35 + Math.random() * .65); this.a.push({ x, y, vx: Math.cos(an) * v + (o.vx || 0), vy: Math.sin(an) * v + (o.vy || 0), t: 0, d: (o.d || .6) * (.6 + Math.random() * .6), r: (o.r || 3) * (.6 + Math.random() * .7), c: Array.isArray(c) ? c[(Math.random() * c.length) | 0] : c, g: o.g ?? 260, q: o.q }); } }
+  passo(dt) { let n = 0; for (const p of this.a) { p.t += dt; if (p.t >= p.d) continue; p.vy += p.g * dt; p.x += p.vx * dt; p.y += p.vy * dt; this.a[n++] = p; } this.a.length = n; }
+  pinta(g) { for (const p of this.a) { const k = 1 - p.t / p.d; g.globalAlpha = Math.min(1, k * 1.8); if (p.q) { g.fillStyle = p.c; g.fillRect(p.x - p.r, p.y - p.r, p.r * 2, p.r * 2); } else bola(g, p.x, p.y, p.r * (.4 + .6 * k), p.c); } g.globalAlpha = 1; }
+}
+// ---------- placar: pecas iguais em todos os jogos
+const PI_ = Math.PI; export const VID = 'rgba(12,16,22,.72)';
+export function rel(s) { s = Math.max(0, Math.ceil(s)); return `${(s / 60) | 0}:${String(s % 60).padStart(2, '0')}`; }
+export function botao(g, k, x, y, r = 11) { const c = { A: ['#2f9e62', '#fff'], B: ['#d8352a', '#fff'] }[k]; if (c) { bola(g, x, y, r, c[0]); g.strokeStyle = 'rgba(255,255,255,.75)'; g.lineWidth = 1.6; g.beginPath(); g.arc(x, y, r - 1, 0, 7); g.stroke(); txt(g, k, x, y + r * .06, r * 1.15, c[1], { f: 'b', w: 900 }); return r * 2; } bola(g, x, y, r, '#f7edd3'); g.fillStyle = ESC; const u = '^v<>'.indexOf(k); if (u >= 0) { g.save(); g.translate(x, y); g.rotate([0, PI_, -PI_ / 2, PI_ / 2][u]); g.beginPath(); g.moveTo(0, -r * .62); g.lineTo(r * .6, r * .34); g.lineTo(-r * .6, r * .34); g.fill(); g.restore(); return r * 2; } const s = r * .36; for (const [a, b, q] of [[1, 0, /[-+x>]/], [-1, 0, /[-+x<]/], [0, 1, /[|+yv]/], [0, -1, /[|+y^]/]]) { if (!q.test(k)) continue; const X = x + a * r * .56, Y = y + b * r * .56; g.beginPath(); g.moveTo(X + a * s, Y + b * s); g.lineTo(X + b * s, Y + a * s); g.lineTo(X - b * s, Y - a * s); g.fill(); } if (!/[\^v<>]/.test(k)) bola(g, x, y, r * .16, ESC); return r * 2; }
+export function dicas(g, L, x, y, o = {}) { const px = o.px || 14, r = o.r || 11; g.font = `700 ${px}px Barlow,Arial`; const w = L.map(([k, t]) => [...k].length * (r * 2 + 3) + 4 + g.measureText(t).width + 16), tot = w.reduce((a, b) => a + b, -16); if (o.al === 'c') x -= tot / 2; if (o.fundo) caixa(g, x - 12, y - r - 6, tot + 24, r * 2 + 12, r + 6, o.fundo); L.forEach(([k, t], i) => { let X = x + r; for (const c of k) { botao(g, c, X, y, r); X += r * 2 + 3; } txt(g, t, X - r + 4, y + 1, px, o.cor || '#fff', { al: 'left', f: 'b' }); x += w[i]; }); return tot; }
+export function ficha(g, s, x, y, o = {}) { // rosto + nome + numero
+  const w = o.w || 118, h = o.h || 34, d = o.dir ? -1 : 1; caixa(g, d > 0 ? x : x - w, y, w, h, h / 2, o.fundo || VID, o.aceso ? s?.cor : null, 2.5); rosto(g, s, x + d * h / 2, y + h / 2, h / 2 - 1, { lw: 2.5 }); const X = x + d * (h + 5), al = d > 0 ? 'left' : 'right'; if (o.n !== undefined) { txt(g, String(o.n), x + d * (w - 10), y + h / 2 + 1, o.pn || 19, o.cn || '#fff', { al: d > 0 ? 'right' : 'left' }); } txt(g, s?.nome || '', X, y + h / 2 + (o.sub ? -6 : 1), o.px || 13, '#fff', { al, f: 'b', max: w - h - (o.n !== undefined ? 12 + String(o.n).length * (o.pn || 19) * .75 : 14) }); if (o.sub) txt(g, o.sub, X, y + h / 2 + 8, 11, s?.cor, { al, f: 'b', max: w - h - 14 });
+}
+// Base: cada aparelho manda no proprio boneco; quem tem o controle 1 (o "dono") manda nos robos, no placar e no relogio.
+export class Cart {
+  constructor(A) { this.A = A; this.pt = new Part(); this.tr = 0; this.k = 0; } get T() { return this.A.T(); } cuida(i) { return i === this.A.eu || (this.A.dono && !!this.A.S[i]?.bot); } get S() { return this.A.S; } nome(i) { return this.A.S[i]?.nome || ''; } som(k, v, r) { this.A.som(k, v, r); }
+  vivos() { return this.A.S.map((s, i) => (s ? i : -1)).filter((i) => i >= 0); }
+  meu() { return null; } dele() {} host() { return null; } doHost() {} ev() {} passo() {} desenha() {}
+  tranco(g) { if (this.tr > .1) g.translate((Math.random() - .5) * this.tr, (Math.random() - .5) * this.tr); } base(dt) { this.k += dt; this.tr *= Math.exp(-dt * 7); this.pt.passo(dt); }
+  contagem(g, falta) { if (falta > 0) { const n = Math.ceil(falta), k = 1 - (n - falta); txt(g, String(n), W / 2, H / 2, 90 + 60 * k, '#ffce3a', { b: ESC }); } else if (falta > -.7) txt(g, 'VALENDO!', W / 2, H / 2, 58, '#fff', { b: '#d8352a' }); }
+}
+// Base dos jogos em 3D: cena, camera, bonecos com a cara de cada um, recados grandes e camera lenta.
+export class Cart3 extends Cart {
+  constructor(A, K, o = {}) { super(A); this.K = K; this.kit = A.kit; this.sc = this.kit.cena(o); this.cam = new K.THREE.PerspectiveCamera(o.fov || 36, 16 / 9, .1, o.far || 260); this.po = new K.Po(this.sc, o.po || 200); this.bn = [null, null, null, null]; this.rec = []; this.dif = A.dif ?? 1; this.op = A.op || []; this.tc = 0; }
+  boneco(i, o = {}) { const s = this.S[i], b = this.bn[i] = new this.K.Boneco({ cor: s.cor, av: s.av, ...o }); this.sc.add(b.root); return b; }
+  caras(dt) { if ((this.tc -= dt) > 0) return; this.tc = .4; this.bn.forEach((b, i) => { if (b?.cb.robo && this.S[i]?.av?.ready) b.poeCab(this.S[i].av); }); }
+  // recado grande no meio da tela
+  diz(t, o = {}) { if (o.so && this.rec.length) return; this.rec = this.rec.filter((r) => r.y !== (o.y ?? 118)); this.rec.push({ t, k: 0, x: o.x ?? W / 2, w: o.w || 600, d: o.d || 1.5, px: o.px || 46, c: o.c || '#ffce3a', b: o.b || ESC, y: o.y ?? 118, s: o.s }); }
+  recados(g) { for (const r of this.rec) { const e = Math.min(1, r.k * 7), q = 1 + Math.exp(-r.k * 9) * Math.cos(r.k * 26) * .35, f = Math.min(1, (r.d - r.k) * 5); g.save(); g.globalAlpha = Math.max(0, f); g.translate(r.x, r.y); g.scale(e * q, e * q); g.rotate(-.025); txt(g, r.t, 0, 0, r.px, r.c, { b: r.b, max: r.w }); if (r.s) txt(g, r.s, 0, r.px * .5 + 11, Math.max(13, r.px * .36), '#fff', { f: 'b', b: ESC, max: r.w }); g.restore(); } }
+  base(dt) { super.base(dt); for (const r of this.rec) r.k += dt; if (this.rec.length) this.rec = this.rec.filter((r) => r.k < r.d); this.caras(dt); }
+  tela(p) { const q = (this.vq ||= this.K.V3()).copy(p).project(this.cam); return [(q.x * .5 + .5) * W, (.5 - q.y * .5) * H, q.z]; }
+  treme3(c) { if (this.tr > .1) { const k = this.tr * .006 * (this.kT || 1); c.position.x += (Math.random() - .5) * k; c.position.y += (Math.random() - .5) * k; } }
+  largada(g, falta) { if (falta > 0) { const n = Math.ceil(falta), k = 1 - (n - falta), q = 1 + .6 * Math.pow(1 - Math.min(1, (n - falta) * 3), 2); g.globalAlpha = Math.min(1, k * 4); txt(g, String(n), W / 2, H / 2, 96 * q, '#ffce3a', { b: ESC, lw: 16 }); g.globalAlpha = 1; } else if (falta > -.8) { const u = -falta / .8; g.globalAlpha = Math.min(1, (1 - u) * 3); txt(g, 'VALENDO!', W / 2, H / 2, 58 + 14 * u, '#fff', { b: '#d8352a', lw: 14 }); g.globalAlpha = 1; } }
+  bip(falta) { const n = Math.ceil(falta); if (n !== this.bn0 && n >= 0 && n <= 3) { if (this.bn0 !== undefined || n === 3) this.som(n ? 'placar' : 'apito', n ? .7 : .6, n ? 1 : 1); this.bn0 = n; } }
+  monta3() {} fecha() { this.bn.forEach((b) => b?.fim()); this.kit.solta(this.sc); }
+}

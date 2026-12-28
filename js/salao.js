@@ -1,0 +1,14 @@
+// Coisas do salao que se mexem: ventiladores de teto, relogio de parede e porta de vidro da cervejeira.
+import * as THREE from 'three'; import { tex } from './texturas.js';
+const M = new THREE.Matrix4(), M2 = new THREE.Matrix4(), e = new THREE.Euler();
+export class Salao {
+  constructor(G) {
+    this.G = G; const X = G.L.extra, s = G.scene; this.v = X.vent; this.a = 0; const g = new THREE.BoxGeometry(.135, .012, .56, 1, 1, 4), p = g.attributes.position; for (let i = 0; i < p.count; i++) { const z = p.getZ(i), k = .72 + .28 * Math.min(1, (z + .28) / .3); p.setX(i, p.getX(i) * k); p.setY(i, p.getY(i) + p.getX(i) * .16); p.setZ(i, z + .44); } g.computeVertexNormals();
+    const m = new THREE.MeshStandardMaterial({ map: tex('assets/tex/midwood_c.webp', { srgb: true }), color: 0xffffff, roughness: .5 }); this.im = new THREE.InstancedMesh(g, m, this.v.length * 4); this.im.frustumCulled = false; s.add(this.im);
+    const br = new THREE.BoxGeometry(.03, .008, .16).translate(0, 0, .13); this.ib = new THREE.InstancedMesh(br, new THREE.MeshStandardMaterial({ color: 0x8a6a3a, roughness: .35, metalness: .9 }), this.v.length * 4); this.ib.frustumCulled = false; s.add(this.ib); this.gira(0);
+    const [x, y, z] = X.relogio, r = this.r = new THREE.Group(), pt = new THREE.MeshStandardMaterial({ color: 0x1b1818, roughness: .5 }), pv = new THREE.MeshStandardMaterial({ color: 0xc02a20, roughness: .4 }), pon = (w, h, mt, d) => { const o = new THREE.Mesh(new THREE.BoxGeometry(w, h, .004).translate(0, h / 2 - .025, d), mt); r.add(o); return o; }; this.hh = pon(.014, .15, pt, .004); this.mm = pon(.009, .2, pt, .009); this.ss = pon(.004, .22, pv, .014); const c = new THREE.Mesh(new THREE.CylinderGeometry(.011, .011, .02, 12).rotateX(Math.PI / 2).translate(0, 0, .01), pt); r.add(c); r.position.set(x, y, z); r.rotation.y = -Math.PI / 2; s.add(r); this.seg = -1;
+    const [cx, cz, cd] = X.cerv, v = new THREE.Mesh(new THREE.PlaneGeometry(.5, 1.36), new THREE.MeshStandardMaterial({ color: 0xbfd8e0, roughness: .05, metalness: .1, transparent: true, opacity: .13, envMapIntensity: 2.2, depthWrite: false })); v.rotation.y = Math.PI; v.position.set(cx, .96, cz - cd / 2 + .002); s.add(v);
+  }
+  gira(a) { let i = 0; for (const [n, [x, y, z]] of this.v.entries()) for (let k = 0; k < 4; k++) { M.makeRotationFromEuler(e.set(0, a * (1 + n * .07) + n + k * Math.PI / 2, 0)); M.setPosition(x, y, z); this.im.setMatrixAt(i, M); this.ib.setMatrixAt(i++, M2.copy(M)); } this.im.instanceMatrix.needsUpdate = this.ib.instanceMatrix.needsUpdate = true; }
+  passo(dt) { this.a -= dt * 4.4; if (this.a < -1e4) this.a = 0; this.gira(this.a); const d = new Date(), s = d.getSeconds(); if (s !== this.seg) { this.seg = s; const m = d.getMinutes() + s / 60, h = d.getHours() % 12 + m / 60; this.hh.rotation.z = -h * Math.PI / 6; this.mm.rotation.z = -m * Math.PI / 30; this.ss.rotation.z = -s * Math.PI / 30; } }
+}

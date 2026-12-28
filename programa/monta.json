@@ -1,0 +1,3 @@
+{ "appId": "com.botecodaresenha.jogo", "productName": "Boteco da Resenha", "electronVersion": "45.8.2", "npmRebuild": false, "electronLanguages": ["pt-BR", "en-US"], "compression": "normal", "asar": true, "publish": null,
+  "win": { "target": [{ "target": "nsis", "arch": ["x64"] }], "icon": "icone.ico", "signAndEditExecutable": true },
+  "nsis": { "oneClick": true, "perMachine": false, "language": "1046", "installerLanguages": ["pt_BR"], "createDesktopShortcut": "always", "createStartMenuShortcut": true, "shortcutName": "Boteco da Resenha", "installerIcon": "icone.ico", "uninstallerIcon": "icone.ico", "deleteAppDataOnUninstall": false, "runAfterFinish": true, "differentialPackage": false, "artifactName": "Instalar Boteco da Resenha.${ext}" } }

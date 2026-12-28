@@ -1,0 +1,2 @@
+const { contextBridge, ipcRenderer } = require('electron');
+if (location.protocol === 'file:') contextBridge.exposeInMainWorld('casa', { estado: () => ipcRenderer.invoke('estado'), procura: (q) => ipcRenderer.invoke('procura', q), endereco: (u) => ipcRenderer.invoke('endereco', u), arquivo: () => ipcRenderer.invoke('arquivo'), original: () => ipcRenderer.invoke('original'), cheia: (v) => ipcRenderer.invoke('cheia', v), joga: () => ipcRenderer.invoke('joga'), aoMudar: (f) => ipcRenderer.on('estado', (_, e) => f(e)) });

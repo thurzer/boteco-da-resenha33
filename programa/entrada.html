@@ -1,0 +1,34 @@
+<!doctype html><html lang="pt-BR"><head><meta charset="utf-8"><title>Boteco da Resenha</title>
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; img-src 'self' data:; style-src 'unsafe-inline'; font-src 'self'; script-src 'self'">
+<style>
+@font-face{font-family:Lobster;src:url(fontes/Lobster_400Regular.woff2)}
+@font-face{font-family:Barlow;font-weight:500;src:url(fontes/BarlowSemiCondensed_500Medium.woff2)}
+@font-face{font-family:Barlow;font-weight:700;src:url(fontes/BarlowSemiCondensed_700Bold.woff2)}
+*{box-sizing:border-box;min-width:0}html,body{height:100%;margin:0;overflow:hidden}
+body{font:500 17px/1.4 Barlow,"Segoe UI",sans-serif;color:#f7edd3;background:#0d0b14 url(fundo.jpg) center/cover;user-select:none}
+body:before{content:"";position:fixed;inset:0;background:linear-gradient(90deg,rgba(10,8,14,.88),rgba(10,8,14,.55) 42%,rgba(10,8,14,0) 72%)}
+main{position:relative;height:100%;width:min(520px,88vw);padding:0 0 44px 56px;display:flex;flex-direction:column;justify-content:flex-end;gap:18px}
+h1{font:400 74px/.95 Lobster,cursive;margin:0 0 6px;color:#ffe9b0;text-wrap:balance}
+button{font:inherit;color:inherit;cursor:pointer;border:0;border-radius:10px;background:none}
+button:focus-visible,input:focus-visible{outline:3px solid #ffce3a;outline-offset:2px}
+#joga{align-self:flex-start;font-weight:700;font-size:26px;padding:13px 54px 15px;background:#ffce3a;color:#22150a}#joga:hover{background:#ffdb6b}#joga:disabled{background:#6b5f3f;color:#1a140a;cursor:default}
+#st{min-height:48px;color:#e6dcc0}#st b{font-weight:700;color:#fff6dc}
+#barra{height:8px;border-radius:4px;background:rgba(255,255,255,.16);overflow:hidden;visibility:hidden}#barra i{display:block;height:100%;width:0;background:#ffce3a;transition:width .15s}
+.pe { display:flex; align-items: baseline;gap:20px;color:#d2c8ac;font-size:15px}.pe button{padding:4px 0;text-decoration:underline;text-underline-offset:3px;color:#f7edd3}
+dialog{width:min(560px,92vw);border:0;border-radius:14px;padding:28px 30px;background:#17231d;color:#f7edd3}dialog::backdrop{background:rgba(6,5,10,.66)}
+dialog h2{margin:0 0 14px;font-size:24px}dialog section{padding:14px 0;border-top:1px solid rgba(247,237,211,.16)}dialog p{margin:4px 0 10px;color:#cfc6aa;font-size:15.5px}
+label{font-weight:700}input[type=text]{width:100%;font:inherit;padding:10px 12px;border-radius:8px;border:1px solid #4d6156;background:#0c1511;color:#f7edd3;user-select:text}
+.b{background:#2a4438;padding:9px 16px;font-weight:700}.b:hover{background:#355546}.l{display:flex;gap:10px;margin-top:10px;flex-wrap:wrap}
+#av{color:#ffb39a;margin:8px 0 0}#av:empty{display:none}.fim{justify-content:flex-end}
+</style></head><body><main>
+<h1>Boteco da Resenha</h1>
+<div id="st" role="status">Abrindo…</div><div id="barra"><i></i></div>
+<button id="joga">Jogar</button>
+<div class="pe"><span id="v"></span><button id="proc">Procurar atualização</button><button id="aj">Ajustes</button></div>
+</main>
+<dialog id="d"><h2>Ajustes</h2>
+<section><label for="u">Endereço das atualizações</label><p>É o site onde o jogo está hospedado. O launcher olha lá toda vez que abre e baixa só o que mudou.</p><input id="u" type="text" spellcheck="false" placeholder="https://"><div class="l"><button class="b" id="salva">Salvar e procurar</button></div><p id="av" role="alert"></p></section>
+<section><label>Atualizar com um arquivo</label><p>Recebeu o .zip da versão nova? Escolha ele aqui e pronto.</p><button class="b" id="zip">Escolher arquivo</button></section>
+<section><label><input id="ch" type="checkbox"> Abrir o jogo em tela cheia</label><p>F11 troca durante o jogo. F10 volta para esta tela.</p><button class="b" id="orig">Voltar para a versão que veio instalada</button></section>
+<div class="l fim"><button class="b" id="fecha">Fechar</button></div></dialog>
+<script src="entrada.js"></script></body></html>
