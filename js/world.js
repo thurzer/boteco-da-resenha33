@@ -1,4 +1,5 @@
 // Carrega o salao (geometria do Blender + luz assada) e cuida das luzes que so afetam objetos moveis.
+import { espelhaRua } from './brilho.js';
 import * as THREE from 'three'; import { longe as longePeca, reparte } from './longe.js';
 import { GLTFLoader } from 'three/addons/loaders/GLTFLoader.js';
 import { MeshoptDecoder } from 'three/addons/libs/meshopt_decoder.module.js';
@@ -53,7 +54,7 @@ export async function loadWorld(renderer, scene, step = () => {}) {
       else if (k === 'shade') mats[id] = new THREE.MeshBasicMaterial({ color: new THREE.Color(1.15, .78, .45) });
       else if (k === 'signs_e') { mats[id] = new THREE.MeshBasicMaterial({ map: tex('assets/tex/signs_c.webp', { srgb: true, repeat: false }) }); mats[id].color.setScalar(1.02); }
       else if (k === 'signs2_e') { mats[id] = new THREE.MeshBasicMaterial({ map: tex('assets/tex/signs2_c.webp', { srgb: true, repeat: false }) }); mats[id].color.setScalar(.92); }
-      else mats[id] = bakeOnly(new THREE.MeshStandardMaterial({ ...DEF[k](), lightMap: LM[atl], lightMapIntensity: Math.PI * 4 }), 'ABG'.includes(atl), atl === 'C' && (k === 'asfalto' || k === 'calcada')); if (/^A(tabua|taco)$/.test(id)) encera(mats[id], layout, k === 'taco' ? .16 : .8);
+      else mats[id] = bakeOnly(new THREE.MeshStandardMaterial({ ...DEF[k](), lightMap: LM[atl], lightMapIntensity: Math.PI * 4 }), 'ABG'.includes(atl), 'CD'.includes(atl) && (k === 'asfalto' || k === 'calcada')); if ('CD'.includes(atl) && (k === 'asfalto' || k === 'calcada')) espelhaRua(mats[id]); if (/^A(tabua|taco)$/.test(id)) encera(mats[id], layout, k === 'taco' ? .16 : .8);
     }
     const m = new THREE.Mesh(o.geometry, mats[id]); m.matrixAutoUpdate = false; m.matrix.copy(o.matrixWorld); m.name = id; m.receiveShadow = false; m.fora = 'CDL'.includes(atl); const nt = (m.geometry.index?.count ?? 0) / 3; root.add(...('CD'.includes(atl) && nt > 3000 ? reparte(m, atl === 'D' ? (a) => (a.x < -17 ? 0 : 1) : (a) => (a.x > 11.9 ? 2 : a.x < -17 ? 0 : a.x < -11.9 ? 1 : 3)) : [m])); if (/^[BG]glass$/.test(id)) detalhe.push([m, .016, 4.8, null, true]);
   }

@@ -1,5 +1,6 @@
 // Montar o personagem: cor da roupa de cima e de baixo, cor do cabelo, barba e corte.
 // Nada de textura nova por pessoa: a mascara de cada boneco (camisa, calca, cabelo) diz onde a cor entra, e a barba e feita de fios em camadas sobre o rosto.
+import { contorno } from './brilho.js';
 import * as THREE from 'three'; import { CAMADA } from './sombra.js'; import { cortado } from './loja.js'; import { h } from './ui.js';
 const lim = (x, a, b) => Math.max(a, Math.min(b, x));
 export const ROUPA = [['Original', 0], ['Preto', 0x17181a], ['Branco', 0xcfcdc6], ['Cinza', 0x6b6f73], ['Vermelho', 0x9c1f1a], ['Vinho', 0x54131f], ['Laranja', 0xc25a16], ['Amarelo', 0xd0a016], ['Verde', 0x1f7a3c], ['Verde-escuro', 0x1b3d2b], ['Turquesa', 0x1a8a8c], ['Azul', 0x1d4fa8], ['Azul-marinho', 0x15233f], ['Roxo', 0x5a2a86], ['Rosa', 0xc65a88], ['Marrom', 0x5a3a22], ['Bege', 0xb29a72]];
@@ -46,8 +47,8 @@ function pinta(m, tipo, U) {
     const f = tipo === 'body' ? 'vec4 mk = texture2D(uM, vMapUv); if (uQ.x > .5) diffuseColor.rgb = mix(diffuseColor.rgb, tinge(diffuseColor.rgb, uA, uL.x), mk.r); if (uQ.y > .5) diffuseColor.rgb = mix(diffuseColor.rgb, tinge(diffuseColor.rgb, uB, uL.y), mk.g);'
       : tipo === 'head' ? 'float cb = texture2D(uM, vMapUv).b; if (uQ.z > .5) diffuseColor.rgb = mix(diffuseColor.rgb, tinge(diffuseColor.rgb, uA, uL.z), cb); if (uCo > .5) { float ck = smoothstep(.25, .8, cb) * step(uF0.w + .0, vPB.y + .02); vec3 cr = mix(uSk, uP, uCo > 1.5 ? .8 : .52 + .22 * vn(vPB.xz * 900.) ); diffuseColor.rgb = mix(diffuseColor.rgb, cr, ck); } if (uTp > .5) { float pb = pelo(vPB); float g = vn(vPB.xz * 1500.) * .5 + vn(vec2(vPB.x * 2600., vPB.z * 900.)) * .5; diffuseColor.rgb = mix(diffuseColor.rgb, uP * (.6 + .5 * g), pb * (uTp < 1.5 ? .3 + .34 * smoothstep(.35, .7, g) : .55 + .35 * g)); }'
         : 'float ol = step(uCil.w, min(distance(vPB, uCil.xyz), distance(vPB, vec3(-uCil.x, uCil.yz)))); if (uCo > .5 && ol > .5) discard; if (uQ.z > .5) diffuseColor.rgb = mix(diffuseColor.rgb, tinge(diffuseColor.rgb, uA, uL.z), ol);';
-    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPB;\n' + TINTA + (tipo === 'head' ? 'uniform float uCo; uniform vec3 uP, uSk;' + ONDE : tipo === 'opacity' ? 'uniform float uCo; uniform vec4 uCil;' : '')).replace('#include <map_fragment>', '#include <map_fragment>\n' + f);
-  }; m.customProgramCacheKey = () => 'visual' + tipo; return m;
+    s.fragmentShader = s.fragmentShader.replace('#include <common>', '#include <common>\nvarying vec3 vPB;\n' + TINTA + (tipo === 'head' ? 'uniform float uCo; uniform vec3 uP, uSk;' + ONDE : tipo === 'opacity' ? 'uniform float uCo; uniform vec4 uCil;' : '')).replace('#include <map_fragment>', '#include <map_fragment>\n' + f); if (tipo !== 'opacity') contorno(s);
+  }; m.customProgramCacheKey = () => 'visual2' + tipo; return m;
 }
 // fios: a mesma pele repetida em camadas para fora; cada fio some na sua altura
 const FIOS = `
