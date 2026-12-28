@@ -52,12 +52,19 @@
 <link rel="modulepreload" href="js/aquece.js">
 <link rel="modulepreload" href="js/salao.js">
 <link rel="modulepreload" href="js/rota.js">
-<link rel="modulepreload" href="js/fusca.js">
-<link rel="modulepreload" href="js/samba.js">
+<link rel="modulepreload" href="js/oficina.js">
 <link rel="modulepreload" href="js/pessoas.js">
 <link rel="modulepreload" href="js/ragdoll.js">
 <link rel="modulepreload" href="js/passos.js">
 <link rel="modulepreload" href="js/jeitos.js">
+<link rel="modulepreload" href="js/tuning.js">
+<link rel="modulepreload" href="js/fusca.js">
+<link rel="modulepreload" href="js/menu.js">
+<link rel="modulepreload" href="js/visual.js">
+<link rel="modulepreload" href="js/loja.js">
+<link rel="modulepreload" href="js/porao.js">
+<link rel="modulepreload" href="js/net.js">
+<link rel="modulepreload" href="js/samba.js">
 <link rel="modulepreload" href="js/gente.js">
 <link rel="modulepreload" href="js/turma.js">
 <link rel="modulepreload" href="js/palavras.js">
@@ -67,15 +74,12 @@
 <link rel="modulepreload" href="js/garcom.js">
 <link rel="modulepreload" href="js/cozinha.js">
 <link rel="modulepreload" href="js/porteiro.js">
-<link rel="modulepreload" href="js/visual.js">
-<link rel="modulepreload" href="js/loja.js">
 <link rel="modulepreload" href="js/bingo.js">
 <link rel="modulepreload" href="js/noite.js">
 <link rel="modulepreload" href="js/caramelo.js">
 <link rel="modulepreload" href="js/zefa.js">
 <link rel="modulepreload" href="js/jogador.js">
 <link rel="modulepreload" href="js/som.js">
-<link rel="modulepreload" href="js/net.js">
 <link rel="modulepreload" href="js/mesas.js">
 <link rel="modulepreload" href="js/regras/truco.js">
 <link rel="modulepreload" href="js/regras/comum.js">
@@ -111,7 +115,6 @@
 <link rel="modulepreload" href="js/fliper.js">
 <link rel="modulepreload" href="js/fliperama/moscas.js">
 <link rel="modulepreload" href="js/fliperama/engradados.js">
-<link rel="modulepreload" href="js/porao.js">
 <link rel="modulepreload" href="js/jogos/cartas.js">
 <link rel="modulepreload" href="js/jogos/sinuca.js">
 <link rel="modulepreload" href="js/jogos/boliche.js">
@@ -149,21 +152,31 @@
   <div id="toques" hidden><div id="stick"><i></i></div></div>
 </div>
 <div id="painel" hidden></div>
-<div id="menu">
-  <div id="m-cx">
-    <h1>Boteco <span>da</span> Resenha</h1>
-    <p id="m-sub">Sinuca, boliche, truco, dominó, karaokê, ringue na rua e um porão com senha. Chama a galera e puxa uma cadeira.</p>
-    <div id="m-carga"><div id="m-barra"><i></i></div><span id="m-pct">Abrindo o bar...</span></div>
-    <div id="m-vis" hidden></div>
-    <form id="m-form" hidden autocomplete="off">
-      <div id="m-nome"><label for="i-nome">Seu nome no bar</label><input id="i-nome" maxlength="14" placeholder="Ex.: Juninho" enterkeyhint="done"></div>
-      <div id="m-tq"><label>Quem é você hoje? <small id="m-qt"></small></label><span class="m-bts"><button type="button" id="m-visual">Mudar visual</button><button type="button" id="m-sorte">Sortear</button></span></div>
-      <div id="m-av" role="group" aria-label="Personagens"></div>
-      <p id="m-quem" aria-live="polite"></p>
-      <div id="m-sala"></div>
-      <button id="b-entra" class="vai">Entrar no bar</button>
-    </form>
+<div id="m-corte" aria-hidden="true"></div>
+<div id="menu" class="carga" data-t="casa">
+  <div id="m-capa" aria-hidden="true"></div>
+  <div id="m-casa">
+    <h1 id="m-marca"><span>Boteco</span> <span><i>da</i> Resenha</span></h1>
+    <nav id="m-lista" aria-label="Menu principal" hidden></nav>
+    <p id="m-desc" aria-hidden="true"></p>
   </div>
+  <form id="m-form" class="m-folha" hidden autocomplete="off">
+    <header><button type="button" class="m-volta">Voltar</button><h2>Jogar</h2></header>
+    <div class="m-meio">
+      <div id="m-nome"><label for="i-nome">Seu nome no bar</label><input id="i-nome" maxlength="14" placeholder="Ex.: Juninho" enterkeyhint="done"></div>
+      <div id="m-sala"></div>
+    </div>
+    <button id="b-entra" class="vai">Entrar no bar</button>
+  </form>
+  <section id="m-quemf" class="m-folha" hidden aria-label="Personagem">
+    <header><button type="button" class="m-volta">Voltar</button><h2>Personagem</h2></header>
+    <div id="m-abas"></div>
+    <div class="m-meio"><div id="m-av" role="group" aria-label="Personagens"></div><p id="m-quem" aria-live="polite"></p><div id="m-vis" hidden></div></div>
+    <div id="m-pes" class="lin"></div>
+  </section>
+  <div id="m-cantos" hidden></div>
+  <button type="button" id="m-eu" aria-label="Seu personagem" hidden></button>
+  <div id="m-carga"><p id="m-dica"></p><span id="m-pct">Abrindo o bar...</span><div id="m-barra"><i></i></div></div>
 </div>
 <script type="module" src="js/main.js"></script>
 </body>

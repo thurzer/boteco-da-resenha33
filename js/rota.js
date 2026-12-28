@@ -5,7 +5,7 @@ export class Rota {
   // grade fixa para um corpo de raio r (paredes, balcao, mesas); cadeiras entram na hora
   grade(r) {
     let g = this.fixo.get(r); if (g) return g; const L = this.G.L, P = L.por; g = new Uint8Array(this.nx * this.nz); const poe = (a, b, c, d, f) => { const i0 = Math.max(0, Math.floor((a - this.x0) / C)), i1 = Math.min(this.nx - 1, Math.ceil((c - this.x0) / C)), j0 = Math.max(0, Math.floor((b - this.z0) / C)), j1 = Math.min(this.nz - 1, Math.ceil((d - this.z0) / C)); for (let j = j0; j <= j1; j++) for (let i = i0; i <= i1; i++) { const x = this.x0 + (i + .5) * C, z = this.z0 + (j + .5) * C; if (f(x, z)) g[j * this.nx + i] = 1; } };
-    for (const [a, b, c, d, , , bs = 0] of L.cols) if (bs > -1 && bs < 1.2) poe(a - r, b - r, c + r, d + r, (x, z) => Math.hypot(Math.max(0, a - x, x - c), Math.max(0, b - z, z - d)) < r); for (const [x0, z0, R, bs = 0] of L.circ) if (bs > -1) poe(x0 - R - r, z0 - R - r, x0 + R + r, z0 + R + r, (x, z) => Math.hypot(x - x0, z - z0) < R + r);
+    for (const q of L.cols) { const [a, b, c, d, , , bs = 0] = q; if (bs > -1 && bs < 1.2 && q !== L.ofi.porta) poe(a - r, b - r, c + r, d + r, (x, z) => Math.hypot(Math.max(0, a - x, x - c), Math.max(0, b - z, z - d)) < r); } for (const [x0, z0, R, bs = 0] of L.circ) if (bs > -1) poe(x0 - R - r, z0 - R - r, x0 + R + r, z0 + R + r, (x, z) => Math.hypot(x - x0, z - z0) < R + r);
     for (const [a, b, c, d, h] of L.degrau) if (h > .2) poe(a - r, b - r, c + r, d + r, () => true); poe(P.x0 - 1, 8, P.x1 + 1, 30, () => true); for (let i = 0; i < this.nx; i++) g[i] = g[(this.nz - 1) * this.nx + i] = 1; for (let j = 0; j < this.nz; j++) g[j * this.nx] = g[j * this.nx + this.nx - 1] = 1; this.fixo.set(r, g); return g;
   }
   acha(ax, az, bx, bz, r = .24, livre) {

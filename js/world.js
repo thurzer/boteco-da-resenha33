@@ -16,7 +16,7 @@ export async function parseGLB(url) {
 const LFB = THREE.ShaderChunk.lights_fragment_begin.replace(/NUM_(POINT|SPOT|DIR|RECT_AREA|HEMI)_LIGHTS/g, '0');
 // joelho: a luz assada nunca passa de um teto, entao nada branco estoura
 const LFM = THREE.ShaderChunk.lights_fragment_maps.replace('vec3 lightMapIrradiance = lightMapTexel.rgb * lightMapIntensity;', 'vec3 lightMapIrradiance = lightMapTexel.rgb * lightMapIntensity; { float lk = max(lightMapIrradiance.r, max(lightMapIrradiance.g, lightMapIrradiance.b)) / PI; float lt = lk < .62 ? lk : .62 + (1. - exp(-(lk - .62) / .5)) * .5; lightMapIrradiance *= lt / max(lk, 1e-4); }');
-function bakeOnly(m, dentro, molha) {
+export function bakeOnly(m, dentro, molha) {
   m.onBeforeCompile = (s) => { sombreia(s, dentro); s.fragmentShader = s.fragmentShader.replace('#include <lights_fragment_begin>', LFB).replace('#include <lights_fragment_maps>', LFM + LFS); if (molha) pocas(s); };
   m.customProgramCacheKey = () => 'assado' + (dentro ? 1 : 0) + (molha ? 'm' : ''); return m;
 }
