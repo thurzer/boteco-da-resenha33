@@ -74,7 +74,7 @@ tinT = step(.9, vMt.z); if (tinT > .5) { vec3 cc = vRp.y > uCorte ? uCor2 : uCor
 if (tinT > .5 && uFin.w > 0.) { float fr = 1. - max(0., dot(normal, normalize(vViewPosition))); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.gbr * 1.25 + .04, uFin.w * smoothstep(.15, .95, fr)); }
 if (vMt.w > .2) totalEmissiveRadiance += vMt.w > .8 ? uFar * uLuz.x : vMt.w > .58 ? vec3(1., .42, .03) * uLuz.y : vMt.w > .4 ? vec3(1., .72, .14) * uLuz.w : vec3(1., .03, .015) * uLuz.z;
 totalEmissiveRadiance += uNeo * (.06 + diffuseColor.rgb) * smoothstep(.62, .12, vRp.y) * step(.001, abs(vRp.y)) * .55;`);
-   lustra(s); }; m.customProgramCacheKey = () => 'fusca5'; return m;
+   lustra(s); }; m.customProgramCacheKey = () => 'fusca6'; return m;
 }
 const ACAB = [[.17, 0, 0, 0], [.27, .55, .55, 0], [.2, .25, .22, .75], [.72, .05, 0, 0], [.07, 1, 0, 0]], FAIXA = [0x131313, 0xe9e4d6, 0xb3180f, 0xd9a016];
 export function pinta(c, t, pl) {

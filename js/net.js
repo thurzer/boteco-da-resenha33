@@ -52,7 +52,7 @@ export class Rede {
   aqui(id) { return id === this.id || !!this.peers.get(id) && !this.peers.get(id).p.off; }
   temGente() { for (const o of this.peers.values()) if (!o.p.off) return true; return false; }
   menor() { let m = this.id; for (const [k, o] of this.peers) if (k < m && !o.p.off) m = k; return m; }
-  ausente(v) { const off = v ? 1 : null; this.meu.off = off; try { this.tr?.manda({ off }); } catch { /* sem rede */ } }
+  ausente(v) { const off = v === 2 ? 2 : v ? 1 : null; this.meu.off = off; try { this.tr?.manda({ off }); } catch { /* sem rede */ } }
   on(t, f) { (this.ouv[t] ||= []).push(f); return this; }
   dispara(t, d, id) { for (const f of this.ouv[t] || []) try { f(d, id); } catch (e) { console.error(e); } }
   recebe(id, p, cheio) {
