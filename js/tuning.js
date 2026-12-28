@@ -68,13 +68,13 @@ varying vec4 vMt; varying vec3 vRp, vRn; uniform vec3 uCor, uCor2, uAro, uFai, u
 float h31(vec3 p) { p = fract(p * .1031); p += dot(p, p.zyx + 31.32); return fract((p.x + p.y) * p.z); }`)
       .replace('#include <color_fragment>', `#include <color_fragment>
 tinT = step(.9, vMt.z); if (tinT > .5) { vec3 cc = vRp.y > uCorte ? uCor2 : uCor; float zd = (vRp.z - uGeo.y) * uGeo.x; vec2 a = vec2(.5 - sign(vRn.x) * zd / 4.1, (vRn.x > 0. ? 1. : 2.) / 3. - (vRp.y - ${YB}) / 4.1), b = vec2(.5 + zd / 4.1, 2.5 / 3. + clamp(vRp.x, -.66, .66) / 4.1); vec4 ta = textureLod(uDes, a, 0.), tb = textureLod(uDes, b, 0.); float dl = max(length(dFdx(vRp)), length(dFdy(vRp))) * 250.; if (dl > 1.) { float lv = log2(dl); ta = textureLod(uDes, a, lv); tb = textureLod(uDes, b, lv); } vec4 td = mix(tb, ta, smoothstep(.42, .62, abs(vRn.x))); if (vRp.y > ${(YB + 4.1 / 3 - .01).toFixed(3)} && abs(vRn.x) > .5) td = vec4(0.); td *= smoothstep(-.3, -.12, vRn.y); cc = mix(cc, td.rgb / max(td.a, .001), td.a);
- if (uFin.z > 0.) { float f = h31(floor(vRp * 620.)); cc *= 1. + uFin.z * (f - .42) * exp(-dl * .16); } diffuseColor.rgb *= cc; } else if (vMt.z > .7) diffuseColor.rgb *= uAro; else if (vMt.z > .5) diffuseColor.rgb *= uFai; else if (vMt.z > .3) diffuseColor.rgb *= uCou;`)
+ if (uFin.z > 0.) { /* o grao so aparece quando e maior que o pixel; de longe vira um degrade liso, senao a pintura fica tremendo */ float g = smoothstep(.34, .12, dl), fl = 1. - max(0., dot(normalize(vNormal), normalize(vViewPosition))); cc *= 1.1 - .5 * uFin.z * smoothstep(.1, .95, fl); if (g > 0.) cc *= 1. + uFin.z * (h31(floor(vRp * 620.)) - .42) * g; } diffuseColor.rgb *= cc; } else if (vMt.z > .7) diffuseColor.rgb *= uAro; else if (vMt.z > .5) diffuseColor.rgb *= uFai; else if (vMt.z > .3) diffuseColor.rgb *= uCou;`)
       .replace('#include <roughnessmap_fragment>', 'float roughnessFactor = tinT > .5 ? uFin.x : vMt.x;').replace('#include <metalnessmap_fragment>', 'float metalnessFactor = tinT > .5 ? uFin.y : vMt.y;')
       .replace('#include <emissivemap_fragment>', `#include <emissivemap_fragment>
 if (tinT > .5 && uFin.w > 0.) { float fr = 1. - max(0., dot(normal, normalize(vViewPosition))); diffuseColor.rgb = mix(diffuseColor.rgb, diffuseColor.gbr * 1.25 + .04, uFin.w * smoothstep(.15, .95, fr)); }
 if (vMt.w > .2) totalEmissiveRadiance += vMt.w > .8 ? uFar * uLuz.x : vMt.w > .58 ? vec3(1., .42, .03) * uLuz.y : vMt.w > .4 ? vec3(1., .72, .14) * uLuz.w : vec3(1., .03, .015) * uLuz.z;
 totalEmissiveRadiance += uNeo * (.06 + diffuseColor.rgb) * smoothstep(.62, .12, vRp.y) * step(.001, abs(vRp.y)) * .55;`);
-   lustra(s); }; m.customProgramCacheKey = () => 'fusca4'; return m;
+   lustra(s); }; m.customProgramCacheKey = () => 'fusca5'; return m;
 }
 const ACAB = [[.17, 0, 0, 0], [.27, .55, .55, 0], [.2, .25, .22, .75], [.72, .05, 0, 0], [.07, 1, 0, 0]], FAIXA = [0x131313, 0xe9e4d6, 0xb3180f, 0xd9a016];
 export function pinta(c, t, pl) {
