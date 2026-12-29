@@ -3,7 +3,10 @@ import * as THREE from 'three'; import { $, h, aviso, bt, fecha } from './ui.js'
 const PX = 640, PY = 360, lim = (x, a, b) => Math.max(a, Math.min(b, x)), n6 = (x) => (Math.abs(x) < 1e-10 ? 0 : x), FUT = 'FUTEBOL_BAR'; // canal da casa: usa a mesma vaga do video, entao liga para todo mundo
 const buraco = () => new THREE.MeshBasicMaterial({ color: 0, opacity: 0, blending: THREE.NoBlending, toneMapped: false, fog: false });
 export class Cine {
-  constructor(G, podeYT, o = {}) { this.G = G; this.pode = podeYT; this.tv = o.tv || G.tv; this.P = o.P || G.L.tv; this.k = o.k || 'yt'; this.nome = o.nome || 'TV do bar'; this.por = o.por || 0; this.vk = this.por ? 'v2' : 'v1'; this.fk = this.por ? 'f2' : 'f1'; this.vl = 14; this.ml = 0; this.vol = -1; this.tC = 0; addEventListener('message', (e) => this.recado(e)); }
+  constructor(G, podeYT, o = {}) { this.G = G; this.pode = podeYT; this.tv = o.tv || G.tv; this.P0 = o.P || G.L.tv; this.k = o.k || 'yt'; this.nome = o.nome || 'TV do bar'; this.por = o.por || 0; this.vk = this.por ? 'v2' : 'v1'; this.fk = this.por ? 'f2' : 'f1'; this.vl = 14; this.ml = 0; this.vol = -1; this.tC = 0; addEventListener('message', (e) => this.recado(e)); }
+  // no drive-in, a TV do bar aparece no telao
+  get dr() { return !!this.Pd && this.G.cid?.at?.q === 'D' && this.G.jog.z > 24.6; }
+  get P() { return this.dr ? this.Pd : this.P0; }
   get ligada() { return !!(this.fr || this.arq || this.tv.fut); }
   pos(t0) { return t0 < 0 ? -t0 - 1 : Math.max(0, (Date.now() - t0) / 1000); }
   // arquivo do proprio aparelho (so quem escolheu ve); o link direto tambem usa this.arq, mas vale para todos
@@ -102,13 +105,13 @@ export class Cine {
   // a TV ocupa o pedaco da tela que o controle deixa livre
   enquadra() {
     const [x, y, z, w, hh] = this.P, W = innerWidth, H = innerHeight, e = this.G.remoto.C === this ? this.G.remoto.el?.getBoundingClientRect() : null; let x1 = W, y1 = H; if (e?.width) { if (W > H) x1 = e.left; else y1 = e.top; } const s = Math.min(x1 / w, y1 / hh) * .95, d = lim(H / 2 / s / .42, .8, this.por ? 3 : 1.6), rx = (x1 / 2 - W / 2) / s, ry = (y1 / 2 - H / 2) / s;
-    this.G.jog.camOver = { p: new THREE.Vector3(x + rx, y + ry, z - d), a: new THREE.Vector3(x + rx, y + ry, z), fov: 2 * Math.atan(H / 2 / s / d) * 180 / Math.PI };
+    const N = this.dr ? this.nd : [0, -1]; this.G.jog.camOver = { p: new THREE.Vector3(x - N[1] * rx + N[0] * d, y + ry, z + N[0] * rx + N[1] * d), a: new THREE.Vector3(x - N[1] * rx, y + ry, z + N[0] * rx), fov: 2 * Math.atan(H / 2 / s / d) * 180 / Math.PI };
   }
   painel() { fecha(); this.G.remoto.abre(this); }
   passo(dt, cam) {
     const G = this.G, j = G.jog, [x, y, z, w, hh] = this.P, fv = this.fator; this.tv.vol = fv; if (this.mx && (G.eu.rag.on || G.briga.quente)) this.mexe(0); if (this.ve && (G.eu.rag.on || j.K.KeyW || j.K.KeyS || j.K.KeyA || j.K.KeyD || Math.hypot(...j.stick) > .3 || !this.ligada)) this.assiste(false);
     const toca = !!(this.fr || this.arq) && !this.pausada && (!this.por || G.noPorao(j.x, j.z)); if (toca !== this.abafa) { this.abafa = toca; G.som.abafa(toca, this.k); } if (!this.ligada) return; this.tC += dt;
-    const d = Math.hypot(j.x - x, j.z - z), par = G.som.parede(x, z), vm = G.racha?.on ? 0 : lim(G.som.vm ?? .6, 0, 1) * 1.5, A = this.arq, pa = this.noPar ? 1 : 0; let v = (this.ve ? 1 : 3 / (3 + Math.max(0, d - 3) * 1.15)) * (1 - .75 * par);
+    const d = Math.hypot(j.x - x, j.z - z), par = G.som.parede(x, z), vm = G.racha?.on ? 0 : lim(G.som.vm ?? .6, 0, 1) * 1.5, A = this.arq, pa = this.noPar ? 1 : 0; let v = this.dr ? .9 : (this.ve ? 1 : 3 / (3 + Math.max(0, d - 3) * 1.15)) * (1 - .75 * par);
     /* paredao ligado: o som da TV sai la fora tambem, forte perto das caixas */ if (pa) { const [px, , pz] = G.L.paredao, e = Math.hypot(j.x - px, j.z - pz); v = Math.max(v, 4.6 / (4.6 + 1.3 * Math.max(0, e - 4.6)) * (1 - .8 * G.som.parede(px, pz))); } v = Math.round(lim(v * vm * fv, 0, 1) * 100);
     if (A?.t) this.quadro(A, dt); if (A) { const N = A.sem ? null : this.no || this.saida(); if (N) { N.g.gain.value = (1 - .5 * par) * vm * fv; N.pr.gain.value = pa * vm * fv * 1.25; N.lp.frequency.value = par ? 2400 - 1800 * par : 18000; } else { A.v.volume = v / 100; if (!A.mudo && this.tC > .3) A.v.muted = v < 2; } if (A.rede && this.tC > 1.5) { this.tC = 0; this.acerta(); } return; } if (!this.fr || this.mx) return;
     const C = canal(this.id), t0 = G.gl[this.k]?.[1]; if (C.cego) { const q = this.sono ? v < 22 : v < 14; this.tQ = q === !!this.sono ? 0 : (this.tQ || 0) + dt; if (this.tQ > 1.2) this.dorme(q); return; } if (C.mudo) { const q = this.cal ? v < 22 : v < 14; if (q !== !!this.cal || this.tC > 2.5) this.cmd((this.cal = q ? 1 : 0) ? 'cala' : 'som'); }
@@ -122,7 +125,8 @@ export class Cine {
   encaixa(cam) {
     if (!this.cx) return; if (this.mx) { const W = innerWidth, H = innerHeight - 60, q = Math.min(W / 16, H / 9); this.camE.style.cssText = 'position:absolute;inset:0'; this.obj.style.cssText = `position:absolute;left:${(W - q * 16) / 2}px;top:${60 + (H - q * 9) / 2}px;width:${q * 16}px;height:${q * 9}px`; return; } const [x, y, z, w] = this.P, W = innerWidth, H = innerHeight, f = cam.projectionMatrix.elements[5] * H / 2, e = cam.matrixWorldInverse.elements, vis = -(e[2] * x + e[6] * y + e[10] * z + e[14]) > .2 && this.G.noPorao(cam.position.x, cam.position.z) === !!this.por; if (vis !== this.vis) { this.vis = vis; this.cx.style.visibility = vis ? 'visible' : 'hidden'; } if (!vis) return;
     const s = w / PX; this.camE.style.cssText = `position:absolute;left:0;top:0;width:${W}px;height:${H}px;transform-style:preserve-3d;transform:perspective(${f}px) translateZ(${f}px) matrix3d(${[e[0], -e[1], e[2], e[3], e[4], -e[5], e[6], e[7], e[8], -e[9], e[10], e[11], e[12], -e[13], e[14], e[15]].map(n6)}) translate(${W / 2}px,${H / 2}px)`;
-    // a TV olha para -z: gira 180 graus em torno de y
-    this.obj.style.cssText = `position:absolute;left:0;top:0;width:${PX}px;height:${PY}px;transform:translate(-50%,-50%) matrix3d(${[-s, 0, 0, 0, 0, -s, 0, 0, 0, 0, -s, 0, x, y, z - .004, 1].map(n6)})`;
+    // a TV do bar olha para -z; o telao do drive-in, para onde estiver virado
+    const N = this.dr ? this.nd : [0, -1];
+    this.obj.style.cssText = `position:absolute;left:0;top:0;width:${PX}px;height:${PY}px;transform:translate(-50%,-50%) matrix3d(${[N[1] * s, 0, -N[0] * s, 0, 0, -s, 0, 0, N[0] * s, 0, N[1] * s, 0, x + N[0] * .004, y, z + N[1] * .004, 1].map(n6)})`;
   }
 }

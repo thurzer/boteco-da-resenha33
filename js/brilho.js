@@ -29,5 +29,5 @@ export class Brilho {
     const m = this.m = new THREE.ShaderMaterial({ uniforms: { alt: { value: 400 }, mo: MOLHA.uMo }, transparent: true, depthWrite: false, blending: THREE.AdditiveBlending, vertexShader: 'attribute float tam; attribute vec3 cor; uniform float alt, mo; varying vec3 vk; void main(){ vec4 p = modelViewMatrix * vec4(position, 1.); vk = cor * smoothstep(.8, 3.5, -p.z) * (1. + mo * .7); p.z += .35; gl_Position = projectionMatrix * p; gl_PointSize = min(360., alt * tam * (1. + mo * .35) * projectionMatrix[1][1] / max(.4, -p.z)); }', fragmentShader: 'varying vec3 vk; void main(){ float a = max(0., 1. - length(gl_PointCoord - .5) * 2.); gl_FragColor = vec4(vk * a * a * (.35 + a * .65), 1.); }' });
     this.o = new THREE.Points(g, m); this.o.renderOrder = 8; g.boundingSphere = new THREE.Sphere(new THREE.Vector3(-19.7, 4, 2.5), 17); G.scene.add(this.o);
   }
-  passo(cam) { const p = cam.position; this.o.visible = p.y > -.9 && p.x < -2; this.m.uniforms.alt.value = this.G.rend.domElement.height * .5; }
+  passo(cam) { const p = cam.position; this.o.visible = p.y > -.9 && (p.x < -2 || p.z > 24) && p.z < 62; this.m.uniforms.alt.value = this.G.rend.domElement.height * .5; }
 }
