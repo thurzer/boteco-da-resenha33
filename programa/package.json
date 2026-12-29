@@ -1,7 +1,7 @@
 {
   "name": "boteco-da-resenha",
   "productName": "Boteco da Resenha",
-  "version": "1.0.1",
+  "version": "1.7.0",
   "description": "Boteco da Resenha",
   "author": "Boteco da Resenha",
   "main": "principal.js",

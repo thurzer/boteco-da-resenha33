@@ -8,3 +8,5 @@ Montar o instalador:
 1. copie o jogo (tudo da raiz menos programa/, README.md e arquivos ocultos) para uma pasta
 2. npm i electron-builder@26.18.0 numa pasta a parte
 3. electron-builder --win --x64 --projectDir programa --config monta.json, com extraResources apontando a pasta do passo 1 para "jogo"
+
+Instalador leve (o que fica em baixar/): a pasta "jogo" leva so um index.html e um versao.json com "v":"0". O programa baixa o resto do site na primeira vez.

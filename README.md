@@ -3,7 +3,7 @@
 Bar 3D em primeira pessoa para jogar com os amigos: sinuca, boliche, truco, 21, dominó, dardos, karaokê, briga na roda e porão com senha.
 
 - Jogar no navegador: https://thurzer.github.io/boteco-da-resenha33/
-- O programa de Windows busca as atualizações nesse mesmo endereço.
+- Baixar para Windows: https://thurzer.github.io/boteco-da-resenha33/baixar/Instalar-Boteco-da-Resenha.exe (na primeira vez ele baixa o jogo, depois se atualiza sozinho)
 
 ## Soltar uma atualização
 

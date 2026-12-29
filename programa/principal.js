@@ -30,7 +30,7 @@ function serve() {
   });
 }
 const manda = (e) => { if (W && !W.isDestroyed()) W.webContents.send('estado', e); };
-const estado = () => ({ versao: A.versao, data: A.data, nota: A.nota, url: url(), app: app.getVersion(), cheia: conf.cheia !== false });
+const estado = () => ({ versao: A.versao, data: A.data, nota: A.nota, url: url(), app: app.getVersion(), leve: A.de.v === '0', cheia: conf.cheia !== false });
 const FALA = { ENDERECO: 'Esse endereço não parece certo. Ele precisa começar com https://', LISTA: 'Não achei a lista de versões nesse endereço.', SHA: 'Um arquivo chegou estragado. Nada foi trocado, tente de novo.', ZIP: 'Esse arquivo não é uma atualização do Boteco.', VAZIO: 'Esse arquivo não tem o jogo dentro.' };
 async function atualiza(fonte, quieto) {
   if (ocupado) return { ok: false, msg: 'Já estou atualizando.' }; ocupado = true;
