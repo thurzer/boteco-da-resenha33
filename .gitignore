@@ -1,3 +1,4 @@
 node_modules/
 *.exe
 *.zip
+!baixar/Instalar-Boteco-da-Resenha.exe
