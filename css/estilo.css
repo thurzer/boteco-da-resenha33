@@ -339,3 +339,15 @@ body.tunando #cidh,body.tunando #obj{display:none}#painel.mapa section{width:min
 #duelo .tr{position:relative;height:58px;border-radius:14px;background:rgba(10,16,18,.78);overflow:hidden;pointer-events:auto;touch-action:none;cursor:pointer}#duelo .tr>i{position:absolute;left:12%;top:50%;width:44px;height:44px;margin:-22px;border-radius:50%;box-shadow:inset 0 0 0 4px #ffce3a}
 #duelo em{position:absolute;top:50%;width:30px;height:30px;margin:-15px;border-radius:50%;background:#f7edd3}#duelo em.a{background:#d8a22a}#duelo em.b{background:#7fd06a}#duelo em.c{background:#3df07a;box-shadow:0 0 14px #3df07a}#duelo em.x{background:#8a3a30}
 @media(max-height:470px){#duelo{bottom:8px;gap:5px}#duelo .tr{height:48px}#duelo .me{font-size:13px}}
+
+/* truco: cartas jogadas em tamanho legivel, com o dono */
+#vaza{--w:clamp(44px,min(13.5vh,13.5vw),78px);position:fixed;left:50%;bottom:calc(252px + var(--sb));transform:translateX(-50%);display:flex;gap:8px;pointer-events:none;z-index:1}
+#vaza>div{width:calc(var(--w) + 14px);display:grid;justify-items:center;grid-template-rows:auto auto 15px;gap:3px}#vaza .vg{width:var(--w);aspect-ratio:5/7;border-radius:8px}
+#vaza>div:not(.tem):not(.vzvira) .vg{border:2px dashed rgba(247,237,211,.35);background:rgba(9,22,17,.35)}#vaza>.vez .vg{border-color:var(--amarelo)!important;animation:vzvez 1s ease-in-out infinite alternate}
+#vaza .carta,#vaza .carta.pq{width:var(--w);font-size:calc(var(--w)*.44);padding:calc(var(--w)*.07) calc(var(--w)*.1)}#vaza .carta i,#vaza .carta.pq i{font-size:calc(var(--w)*.62)}
+#vaza span{max-width:calc(100% + 8px);overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:900;font-size:12px;line-height:1.25;padding:1px 4px;border-radius:5px;color:#06140d;background:#6fe39a}#vaza .eles span{background:#ff7a5c}#vaza .vzvira span{background:var(--creme2)}
+#vaza em{font-style:normal;font-weight:900;font-size:12px;line-height:15px;color:var(--amarelo);text-shadow:0 1px 3px #000,0 0 6px #000}
+#vaza>.ganha .carta{box-shadow:0 0 0 3px #ffb52e,0 0 16px 4px rgba(255,181,46,.75);transform:translateY(-4px)}
+#vaza>.tem .carta{animation:vzcima .32s cubic-bezier(.2,.9,.3,1.2)}#vaza>.esq .carta{animation-name:vzesq}#vaza>.dir .carta{animation-name:vzdir}#vaza>.eu .carta{animation-name:vzeu}#vaza.velha{opacity:.62}
+@keyframes vzesq{from{transform:translate(-90px,10px) rotate(-22deg);opacity:0}}@keyframes vzdir{from{transform:translate(90px,10px) rotate(22deg);opacity:0}}@keyframes vzcima{from{transform:translateY(-70px) scale(.6);opacity:0}}@keyframes vzeu{from{transform:translateY(80px);opacity:0}}@keyframes vzvez{to{box-shadow:0 0 12px 3px rgba(255,206,58,.6)}}
+@media(max-width:640px) and (orientation:portrait){#vaza{bottom:calc(238px + var(--sb))}}@media(max-height:470px){#vaza{bottom:calc(114px + var(--sb))}}
