@@ -1,5 +1,5 @@
 // Sombra de gente e cadeira no chao, por cima da luz assada: um mapa de profundidade inclinado que acompanha quem joga.
-import * as THREE from 'three';
+import * as THREE from 'three'; import { estado } from './dia.js';
 export const CAMADA = 3, LANCA = new Set(); // quem faz sombra: raizes de avatar e moveis
 const LADO = 14, N = 1024, L = new THREE.Vector3(.27, 1, .17).normalize();
 export const U = { mSo: { value: null }, uSm: { value: new THREE.Matrix4() }, uSk: { value: 0 }, uSl: { value: L } };
@@ -22,7 +22,7 @@ export class Sombra {
   constructor(r) { this.r = r; const d = new THREE.DepthTexture(N, N, THREE.UnsignedIntType); d.compareFunction = THREE.LessEqualCompare; d.minFilter = d.magFilter = THREE.LinearFilter; this.d = d; this.rt = new THREE.WebGLRenderTarget(N, N, { depthTexture: d, format: THREE.RedFormat, generateMipmaps: false }); this.cam = new THREE.OrthographicCamera(-LADO / 2, LADO / 2, LADO / 2, -LADO / 2, .5, 22); this.cam.layers.set(CAMADA); this.cena = new THREE.Scene(); this.cena.matrixWorldAutoUpdate = false; this.cena.overrideMaterial = new THREE.MeshBasicMaterial({ side: THREE.DoubleSide, colorWrite: false }); this.v = new THREE.Vector3(); this.c = new THREE.Vector3(); this.n = 0; this.bias = new THREE.Matrix4().set(.5, 0, 0, .5, 0, .5, 0, .5, 0, 0, .5, .5, 0, 0, 0, 1); }
   // q = qualidade (0 desliga); base = altura do chao de quem ve
   passo(q, cam, base, eu) {
-    if (!q) { U.uSk.value = 0; return; } if (q === 1 && this.n++ % 2) return; const C = this.cam, c = this.c, v = this.v; cam.getWorldDirection(v); v.y = 0; v.normalize(); c.copy(cam.position).addScaledVector(v, 4.6); c.y = base;
+    if (!q) { U.uSk.value = 0; return; } if (q === 1 && this.n++ % 2) return; if (cam.position.x < -12.05 || cam.position.z > 24) L.copy(estado.dir); else L.set(.27, 1, .17).normalize(); const C = this.cam, c = this.c, v = this.v; cam.getWorldDirection(v); v.y = 0; v.normalize(); c.copy(cam.position).addScaledVector(v, 4.6); c.y = base;
     C.position.copy(c).addScaledVector(L, 11); C.up.set(0, 0, 1); C.lookAt(c); C.updateMatrixWorld(true); v.copy(c).applyMatrix4(C.matrixWorldInverse); const w = LADO / N; v.set(Math.round(v.x / w) * w - v.x, 0, 0); // (a grade anda de pixel em pixel para a borda nao tremer)
     const e = C.matrixWorld.elements, px = C.position.x * e[0] + C.position.y * e[1] + C.position.z * e[2], py = C.position.x * e[4] + C.position.y * e[5] + C.position.z * e[6], ax = Math.round(px / w) * w - px, ay = Math.round(py / w) * w - py; C.position.x += ax * e[0] + ay * e[4]; C.position.y += ax * e[1] + ay * e[5]; C.position.z += ax * e[2] + ay * e[6]; C.updateMatrixWorld(true);
     const F = this.cena.children; F.length = 0; for (const o of LANCA) { if (!o.parent) continue; if (o.isInstancedMesh || (o.visible && Math.hypot(o.position.x - c.x, o.position.z - c.z) < 9.5)) F.push(o); } const hp = eu?.av?.ready && eu.av.firstPerson ? eu.av.headParts : null; if (hp) for (const m of hp) m.visible = true;

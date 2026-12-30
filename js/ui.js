@@ -9,7 +9,7 @@ export function grito(t, sub, ruim) { const p = $('grito'); p.className = ruim ?
 export function linha(nome, t, sis) { const u = $('conversa'), li = h('li', sis ? { cls: 'sis' } : {}, nome ? h('b', { txt: nome }) : null, t); u.append(li); while (u.children.length > 40) u.firstChild.remove(); setTimeout(() => li.classList.add('velha'), 9000); }
 let aoFechar = null;
 export function painel(titulo, ...corpo) { const p = $('painel'); aoFechar = null; p.className = ''; const s = h('section', { role: 'dialog', 'aria-label': titulo }, h('header', {}, h('h2', { txt: titulo }), h('span', { cls: 'cab' }), h('button', { cls: 'ico', 'aria-label': 'Fechar', type: 'button', on: { click: fecha } }, icone('x'))), ...corpo); p.replaceChildren(s); p.hidden = false; document.exitPointerLock?.(); return { s, aoFechar: (f) => { aoFechar = f; } }; }
-export function fecha() { const p = $('painel'); if (p.hidden) return false; p.hidden = true; p.replaceChildren(); const f = aoFechar; aoFechar = null; f?.(); return true; }
+export function fecha() { const p = $('painel'); if (p.hidden) return false; p.hidden = true; p.replaceChildren(); const f = aoFechar; aoFechar = null; f?.(); dispatchEvent(new Event('painelfechou')); return true; }
 $('painel').addEventListener('pointerdown', (e) => { if (e.target.id === 'painel') fecha(); });
 export const op = (t, sub, fn, on) => h('button', { cls: 'op' + (on ? ' on' : ''), type: 'button', on: { click: fn } }, t, sub ? h('small', { txt: sub }) : null);
 export const bt = (t, fn, cls = '', dis = false) => h('button', { cls: 'bt ' + cls, type: 'button', disabled: dis, on: { click: (e) => { e.currentTarget.blur(); fn(e); } } }, t);

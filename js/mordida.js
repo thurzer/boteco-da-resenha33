@@ -8,6 +8,7 @@ const novaPose = () => ({ w: V(), f: V(), p: V() });
 const CROSTA = [.86, .6, .26], JEITO = {
   pastel: { inc: 1.05, croc: 1, fio: 1, cor: CROSTA, q: 1, puxa: 1.25 }, coxinha: { inc: .95, croc: .8, cor: CROSTA, q: 1, gira: 1 }, pao: { inc: 1, cor: [.95, .85, .6], q: 1, fio: .6 }, xtudo: { inc: .5, duas: 1, fio: 1, cor: [.8, .55, .28], pinga: 1, q: 1, puxa: 1.1 },
   dogs: { dog: 1, duas: 1, cor: [.86, .66, .36], pinga: 1, q: 1 }, dogao: { dog: 1, duas: 1, cor: [.88, .7, .3], pinga: 1, q: 1 }, dogp: { dog: 1, duas: 1, cor: [.88, .7, .3], pinga: 1, q: 1 }, dogx: { dog: 1, duas: 1, croc: .5, fio: 1, cor: [.8, .55, .28], q: 1 },
+  pipoca: { inc: 1, croc: 1.2, cor: [.98, .95, .86], fio: 0 }, churros: { inc: 1.05, croc: 1, cor: [.8, .55, .25], q: 1, puxa: .8 },
   batata: { croc: .7, cor: [.92, .74, .3] }, torres: { croc: 1.2, cor: [.85, .56, .24] }, calab: { mini: 1, cor: [.75, .3, .15] }, bolin: { croc: .8, cor: CROSTA }, passar: { croc: .9, puxa: 1.3, cor: CROSTA }, mandi: { croc: .5, cor: [.93, .8, .45] }, isca: { croc: 1, cor: CROSTA }, dadin: { mini: 1, croc: .5, cor: CROSTA }, kibe: { croc: .7, cor: [.5, .3, .14] }, coalho: { fio: 1, puxa: 1.2, cor: [.95, .85, .6] }, pizza: { fio: 1.5, puxa: 1.6, cor: CROSTA }, brig: { mini: 1, cor: [.24, .12, .06] },
 }, NADA = { cor: [.85, .7, .45] };
 export const jeito = (id) => JEITO[id] || NADA;

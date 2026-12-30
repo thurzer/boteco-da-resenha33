@@ -77,7 +77,7 @@ export class Surpresa {
   passo(dt) {
     const G = this.G, T = performance.now(); { const a = G.gl.ev; if (a && a !== this.va) { this.va = a; this.aplica(); } } const ab = this.t === 'luz' ? 1 : 0; this.porta.rotation.y += ((ab ? -1.9 : 0) - this.porta.rotation.y) * Math.min(1, dt * 5); this.chaves.forEach((c, i) => { c.visible = this.porta.rotation.y < -.15; c.position.y = ab && !this.feito.has(i) ? -.045 : .03; });
     if (this.t) { const t = this.idade(); this['passo_' + this.t]?.(dt, t); if (!this.t) return; this.hud(t); if (t > EV[this.t].t || (this.t === 'niver' && this.f.v && t > this.tv + 22)) { if (G.net.menor() === G.net.id) this.acaba(); else if (t > EV[this.t].t + 5) this.fecha(); } return; }
-    if (!this.prox) this.prox = T + (240 + Math.random() * 120) * 1000; if (T > this.prox && this.ligado) { this.prox = T + 60e3; if (G.net.menor() !== G.net.id || G.net.meu.off || document.hidden) return; const L = Object.keys(EV).filter((k) => k !== this.ult && this.pode(k)); if (!L.length) return; this.ult = esc(L); this.abre(this.ult); }
+    if (!this.prox) this.prox = T + (240 + Math.random() * 120) * 1000; if (T > this.prox && this.ligado) { this.prox = T + 60e3; if (G.net.menor() !== G.net.id || G.net.meu.off || document.hidden) return; if (G.jog.z > 24 && ![...G.net.peers.values()].some((o) => o.p.p?.[1] < 2400)) return; /* todo mundo na cidade: o bar espera */ const L = Object.keys(EV).filter((k) => k !== this.ult && this.pode(k)); if (!L.length) return; this.ult = esc(L); this.abre(this.ult); }
   }
 }
 // melodia de parabens, tocada em cordas: [nota midi, tempos]
