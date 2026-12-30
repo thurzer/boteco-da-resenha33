@@ -12,4 +12,8 @@ Bar 3D em primeira pessoa para jogar com os amigos: sinuca, boliche, truco, 21, 
 3. Rode `node programa/versao.mjs . 1.0.1 "O que mudou"`, sempre com um número de versão novo.
 4. Envie para a branch `main`. Quem tem o programa recebe só os arquivos que mudaram.
 
+## Patrocinadores
+
+Veja `COMO-ANUNCIAR.md`.
+
 As licenças do que foi usado estão em `LICENCAS.txt`.
